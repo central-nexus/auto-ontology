@@ -35,7 +35,7 @@ type TagPickerProps = {
 
 /** "AO-IL Tags" as a menu item: a "+ name" pill in the action's selected colours. */
 const PILL =
-	'inline-flex h-6 max-w-full items-center rounded-lg border border-[#76b900] bg-[var(--color-action-selected)] px-2 text-sm text-[#76b900] dark:border-[#8ad21a] dark:text-[#8ad21a]';
+	'inline-flex h-6 max-w-full items-center rounded-lg border border-[#10a37f] bg-[var(--color-action-selected)] px-2 text-sm text-[#10a37f] dark:border-[#19c37d] dark:text-[#19c37d]';
 
 /**
  * The design's "Add Tags" dropdown, behind a plus button.
@@ -103,7 +103,7 @@ export const TagPicker = ({
 					aria-label={triggerKind === 'edit' ? 'Edit tags' : 'Add tags'}
 					aria-haspopup="dialog"
 					aria-expanded={open}
-					className="inline-flex h-6 w-6 items-center justify-center rounded text-[#2b3036] transition-colors hover:bg-[#f1f8e5] hover:text-[#76b900] dark:text-[#f0f0f3] dark:hover:bg-[#8ad21a]/12 dark:hover:text-[#8ad21a]"
+					className="inline-flex h-6 w-6 items-center justify-center rounded text-[#2b3036] transition-colors hover:bg-[#e7f6f1] hover:text-[#10a37f] dark:text-[#f0f0f3] dark:hover:bg-[#19c37d]/12 dark:hover:text-[#19c37d]"
 				>
 					<Icon
 						name={triggerKind === 'edit' ? IconName.Edit : IconName.AddPlusSmall}
@@ -143,7 +143,7 @@ export const TagPicker = ({
 									type="button"
 									aria-label={`Remove ${tag.name}`}
 									onClick={() => onRemove(tag)}
-									className={`${PILL} cursor-pointer gap-0 pr-0 transition-colors hover:bg-[#4f8a00] hover:text-white dark:hover:bg-[#8ad21a] dark:hover:text-[#18181b]`}
+									className={`${PILL} cursor-pointer gap-0 pr-0 transition-colors hover:bg-[#10a37f] hover:text-white dark:hover:bg-[#10a37f] dark:hover:text-white`}
 								>
 									<Text text={tag.name} />
 									<Icon
@@ -180,7 +180,7 @@ export const TagPicker = ({
 								<button
 									type="button"
 									onClick={() => onAdd(tag)}
-									className={`${PILL} cursor-pointer transition-colors hover:bg-[#4f8a00] hover:text-white dark:hover:bg-[#8ad21a] dark:hover:text-[#18181b]`}
+									className={`${PILL} cursor-pointer transition-colors hover:bg-[#10a37f] hover:text-white dark:hover:bg-[#10a37f] dark:hover:text-white`}
 								>
 									<Text text={`+ ${tag.name}`} />
 								</button>

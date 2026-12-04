@@ -42,10 +42,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
 	title: {
-		default: 'Auto Ontology — NVIDIA',
+		default: 'Auto Ontology',
 		template: 'Auto Ontology - %s',
 	},
-	description: 'NVIDIA Auto Ontology',
+	description: 'Auto Ontology',
 	icons: {
 		icon: '/favicon.svg',
 	},
@@ -113,7 +113,7 @@ export default async function RootLayout({
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
 			</head>
-			<body className="flex h-full flex-col bg-surface-default text-heading dark:bg-zinc-950">
+			<body className="flex h-full flex-col bg-surface-default text-heading">
 				<QueryProvider>
 					<TooltipProvider openDelayDuration={400} skipDelayDuration={0}>
 						{showAppChrome ? (

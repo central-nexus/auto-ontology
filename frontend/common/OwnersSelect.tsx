@@ -36,7 +36,7 @@ const Avatar = ({ owner }: { owner: OwnerOption | null }) => {
 		return <Icon name={IconName.Users} className="h-6 w-6 shrink-0" />;
 	}
 	return (
-		<span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#76b900] text-[10px] font-semibold text-white">
+		<span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#10a37f] text-[10px] font-semibold text-white">
 			{initials(owner.name)}
 		</span>
 	);
@@ -270,7 +270,7 @@ export const OwnersSelect = ({
 									'text-inherit'
 								: open
 									? 'text-body'
-									: 'text-body hover:bg-[#f1f8e5] hover:text-action dark:hover:bg-[#8ad21a]/12'
+									: 'text-body hover:bg-[#e7f6f1] hover:text-action dark:hover:bg-[#19c37d]/12'
 					}`}
 				>
 					<span className="flex min-w-0 items-center gap-1">

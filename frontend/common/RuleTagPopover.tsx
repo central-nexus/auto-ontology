@@ -317,7 +317,7 @@ const RuleTagForm = ({
 				<Link
 					href="/settings/rules"
 					onClick={onNavigate}
-					className="inline-flex items-center gap-1.5 text-xs text-secondary no-underline transition-colors hover:text-action-fill dark:hover:text-action-fill-hover"
+					className="inline-flex items-center gap-1.5 text-xs text-secondary no-underline transition-colors hover:text-action-fill dark:hover:text-action"
 				>
 					<Icon name={IconName.Tag} className="h-6 w-6 shrink-0" />
 					Manage Rule Based Tags

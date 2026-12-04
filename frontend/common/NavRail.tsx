@@ -173,8 +173,8 @@ export const NavRail = ({
 		// green on hover, a stronger green for the current page. The tile carries
 		// its own color, so the two meet without doubling up.
 		const labelColor = isActive
-			? '[--r:8px] [--row:#ddedbf] bg-action-selected text-action dark:[--row:rgba(138,210,26,0.28)] dark:bg-action-selected'
-			: '[--r:4px] [--row:transparent] text-body group-hover:[--row:#f1f8e5] group-hover:bg-action-light-hover group-hover:text-action dark:group-hover:[--row:rgba(138,210,26,0.12)] dark:group-hover:bg-action-light-hover';
+			? '[--r:8px] [--row:#d3f3e8] bg-action-selected text-action dark:[--row:rgba(25,195,125,0.28)] dark:bg-action-selected'
+			: '[--r:4px] [--row:transparent] text-body group-hover:[--row:#e7f6f1] group-hover:bg-action-light-hover group-hover:text-action dark:group-hover:[--row:rgba(25,195,125,0.12)] dark:group-hover:bg-action-light-hover';
 
 		const fallbackIconColor = isActive
 			? 'rounded-lg group-hover/rail:rounded-r-none group-has-[:focus-visible]/rail:rounded-r-none bg-action-selected text-action'
@@ -209,8 +209,8 @@ export const NavRail = ({
 	};
 
 	return (
-		<nav className="relative h-full w-[60px] shrink-0 border-r border-[#e9eaea] bg-surface-default font-sf dark:border-[#3a3a43] dark:bg-[#202026]">
-			<div className="group/rail absolute inset-y-0 left-0 flex w-full flex-col gap-3 overflow-hidden bg-surface-default px-3 py-4 hover:z-30 hover:w-[148px] hover:shadow-[0_2px_6px_rgba(80,80,80,0.25)] has-[:focus-visible]:z-30 has-[:focus-visible]:w-[148px] has-[:focus-visible]:shadow-[0_2px_6px_rgba(80,80,80,0.25)] dark:bg-[#202026] dark:hover:shadow-[0_2px_6px_rgba(0,0,0,0.4)] dark:has-[:focus-visible]:shadow-[0_2px_6px_rgba(0,0,0,0.4)]">
+		<nav className="relative h-full w-[60px] shrink-0 border-r border-zinc-200 bg-surface-default font-sf dark:border-zinc-800">
+			<div className="group/rail absolute inset-y-0 left-0 flex w-full flex-col gap-3 overflow-hidden bg-surface-default px-3 py-4 hover:z-30 hover:w-[148px] hover:shadow-menu has-[:focus-visible]:z-30 has-[:focus-visible]:w-[148px] has-[:focus-visible]:shadow-menu dark:hover:shadow-menu dark:has-[:focus-visible]:shadow-menu">
 				{visibleItems.map(renderItem)}
 			</div>
 		</nav>

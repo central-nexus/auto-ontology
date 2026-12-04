@@ -12,8 +12,8 @@ type SpinnerProps = {
 
 /**
  * Design system "AO-IL Spinner / Small" (Spinners, Loaders). A 24px inline loading cue: a grey
- * track ring with a green arc ending in a round cap. The arc is `--color-action`, which is
- * #76b900 in light and #8ad21a in dark, the same values the design system uses; the track is
+ * track ring with a green arc ending in a round cap. The arc is `--color-action`
+ * (#10a37f in light, #19c37d in dark); the track is
  * #d3d4d6 in light and #52525c (zinc-600) in dark. Size it with `h-* w-*`; it is 24px by default.
  */
 export const Spinner = ({ className = 'h-6 w-6', 'aria-label': ariaLabel }: SpinnerProps) => (
@@ -67,7 +67,7 @@ export const ProductSpinner = ({
 			height={55}
 			unoptimized
 			priority
-			className="h-full w-full animate-spin"
+			className="h-full w-full animate-spin hue-rotate-[80deg] saturate-90"
 		/>
 	</span>
 );

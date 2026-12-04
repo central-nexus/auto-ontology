@@ -181,7 +181,7 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 					? 'cursor-not-allowed border-zinc-200 bg-zinc-50 opacity-70 dark:border-zinc-700 dark:bg-zinc-900/60'
 					: catalog
 						? ''
-						: 'border-zinc-300 focus-within:border-[#76b900] focus-within:ring-2 focus-within:ring-[#76b900]/30 dark:border-zinc-600',
+						: 'border-zinc-300 focus-within:border-[#10a37f] focus-within:ring-2 focus-within:ring-[#10a37f]/30 dark:border-zinc-600',
 			].join(' ')}
 			onClick={() => inputRef.current?.focus()}
 			role="group"
@@ -192,7 +192,7 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 					// "AO-IL Tags" with "Close X small": an unclickable chip, removed by its X.
 					<span
 						key={`${tag}-${idx}`}
-						className="inline-flex h-6 max-w-full items-center rounded-lg border border-[#76b900] bg-[var(--color-action-selected)] pl-2 text-sm text-action dark:border-[#8ad21a] transition-colors hover:bg-[#4f8a00] hover:text-white dark:hover:bg-[#8ad21a] dark:hover:text-[#18181b]"
+						className="inline-flex h-6 max-w-full items-center rounded-lg border border-[#10a37f] bg-[var(--color-action-selected)] pl-2 text-sm text-action dark:border-[#19c37d] transition-colors hover:bg-[#10a37f] hover:text-white dark:hover:bg-[#10a37f] dark:hover:text-white"
 					>
 						<Text text={tag} />
 						<button
@@ -213,7 +213,7 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 						// Tags must allow duplicates conceptually, but we dedup. Use `tag-idx`
 						// as a stable-ish key while still tolerating repeated text content.
 						key={`${tag}-${idx}`}
-						className="inline-flex max-w-[min(24rem,100%)] items-center gap-1 rounded-md border border-[#76b900]/40 bg-[#76b900]/10 px-2 py-0.5 text-xs font-medium text-[#3f6b00] dark:border-[#76b900]/40 dark:bg-[#76b900]/15 dark:text-[#cdeb86]"
+						className="inline-flex max-w-[min(24rem,100%)] items-center gap-1 rounded-md border border-[#10a37f]/40 bg-[#10a37f]/10 px-2 py-0.5 text-xs font-medium text-[#0b6e56] dark:border-[#10a37f]/40 dark:bg-[#10a37f]/15 dark:text-[#7ee0c0]"
 					>
 						<Text text={tag} />
 						{!disabled && (
@@ -224,7 +224,7 @@ export const TagInput = forwardRef<TagInputHandle, TagInputProps>(function TagIn
 									removeAt(idx);
 								}}
 								aria-label={`Remove ${tag}`}
-								className="-mr-1 flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-[#3f6b00] transition-colors hover:bg-[#76b900]/25 hover:text-[#2c4d00] dark:text-[#cdeb86] dark:hover:bg-[#76b900]/30"
+								className="-mr-1 flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-[#0b6e56] transition-colors hover:bg-[#10a37f]/25 hover:text-[#085544] dark:text-[#7ee0c0] dark:hover:bg-[#10a37f]/30"
 							>
 								<svg
 									width="10"

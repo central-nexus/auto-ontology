@@ -14,7 +14,7 @@ const LABEL_BASE =
 const LABEL_GREEN =
 	'border-action/40 bg-action-light-hover text-action-fill dark:border-action/30 dark:bg-action-light-hover dark:text-action';
 const LABEL_GREEN_HOVER =
-	'hover:border-action/70 hover:bg-action-selected hover:text-action-fill-hover dark:hover:border-action/60 dark:hover:bg-action-selected dark:hover:text-action-fill-hover';
+	'hover:border-action/70 hover:bg-action-selected hover:text-action-fill dark:hover:border-action/60 dark:hover:bg-action-selected dark:hover:text-action';
 const LABEL_NEUTRAL = 'border-zinc-200 bg-zinc-100 text-body dark:border-zinc-700 dark:bg-zinc-800';
 const LABEL_MUTED =
 	'border-zinc-200 bg-zinc-100 text-secondary dark:border-zinc-700 dark:bg-zinc-800';

@@ -45,7 +45,7 @@ const renderSegment = (segment: ContentSegment, key: number) => {
 					href={segment.url}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="text-action underline hover:text-action-fill-hover"
+					className="text-action underline hover:opacity-80"
 				>
 					{segment.text}
 				</a>
@@ -58,7 +58,7 @@ const renderSegment = (segment: ContentSegment, key: number) => {
 					href={segment.url}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="font-semibold text-action underline hover:text-action-fill-hover"
+					className="font-semibold text-action underline hover:opacity-80"
 				>
 					{segment.text}
 				</a>

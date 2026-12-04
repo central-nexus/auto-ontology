@@ -182,7 +182,7 @@ export type SinglePageComposerProps = {
 
 /** The design's filled green button, as the catalog toolbar draws Edit and Save. */
 const CATALOG_PRIMARY_BUTTON =
-	'inline-flex h-9 items-center gap-1 rounded-lg bg-[#4f8a00] text-sm text-white transition-colors enabled:hover:bg-[var(--color-action-fill-hover)] disabled:bg-[#f4f4f5] disabled:text-[#8d9096] dark:bg-[#8ad21a] dark:text-[#202026] dark:enabled:hover:bg-[var(--color-action-fill-hover)] dark:disabled:bg-[#27272e] dark:disabled:text-[#8a8a94]';
+	'inline-flex h-9 items-center gap-1 rounded-lg bg-[#10a37f] text-sm text-white transition-colors enabled:hover:bg-[var(--color-action-fill-hover)] disabled:bg-[#f4f4f5] disabled:text-[#8d9096] dark:bg-[#10a37f] dark:text-white dark:enabled:hover:bg-[var(--color-action-fill-hover)] dark:disabled:bg-[#27272e] dark:disabled:text-[#8a8a94]';
 
 /** The design's catalog card: a 32px title row over a 1px rule, then the body. */
 const CatalogCard = ({
@@ -219,7 +219,7 @@ const CatalogCard = ({
 					<button
 						type="button"
 						aria-label={`About ${title}`}
-						className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#2b3036] transition-colors hover:bg-[#f1f8e5] hover:text-[#76b900] dark:text-[#f0f0f3] dark:hover:bg-[#8ad21a]/12 dark:hover:text-[#8ad21a]"
+						className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#2b3036] transition-colors hover:bg-[#e7f6f1] hover:text-[#10a37f] dark:text-[#f0f0f3] dark:hover:bg-[#19c37d]/12 dark:hover:text-[#19c37d]"
 					>
 						<Icon name={IconName.Info} className="h-6 w-6" />
 					</button>
@@ -392,15 +392,7 @@ const DescriptionSuggestion = ({
 			<div className="border-t border-[#e9eaea] dark:border-[#2e2e33]">
 				<div className="flex items-center justify-between gap-2 border-b border-[#e9eaea] px-2 py-[5px] dark:border-[#2e2e33]">
 					<div className="flex items-center gap-1">
-						{/* Plain <img>: a static, fixed-size design icon that needs no optimization. */}
-						{/* eslint-disable-next-line @next/next/no-img-element */}
-						<img
-							src="/header/nvidia-eye.svg"
-							alt=""
-							aria-hidden
-							width={24}
-							height={16}
-						/>
+						<Icon name={IconName.Logo} className="h-5 w-5 text-heading" aria-hidden />
 						<h3 className="text-sm font-semibold text-[#2b3036] dark:text-[#f0f0f3]">
 							Description Suggestion
 						</h3>
@@ -412,14 +404,14 @@ const DescriptionSuggestion = ({
 									type="button"
 									aria-label="Copy suggestion"
 									onClick={() => void navigator.clipboard?.writeText(suggestion)}
-									className="inline-flex h-6 w-6 items-center justify-center rounded text-[#2b3036] transition-colors hover:bg-[#f1f8e5] hover:text-[#76b900] dark:text-[#f0f0f3] dark:hover:bg-[#8ad21a]/12 dark:hover:text-[#8ad21a]"
+									className="inline-flex h-6 w-6 items-center justify-center rounded text-[#2b3036] transition-colors hover:bg-[#e7f6f1] hover:text-[#10a37f] dark:text-[#f0f0f3] dark:hover:bg-[#19c37d]/12 dark:hover:text-[#19c37d]"
 								>
 									<Icon name={IconName.Copy} className="h-6 w-6" />
 								</button>
 								<button
 									type="button"
 									onClick={() => onApply(suggestion)}
-									className="inline-flex items-center rounded-lg border border-[#76b900] px-2 py-1 text-xs text-[#76b900] transition-colors hover:border-transparent hover:bg-[var(--color-action-fill-hover)] hover:text-white dark:border-[#8ad21a] dark:text-[#8ad21a] dark:hover:bg-[var(--color-action-fill-hover)] dark:hover:text-[#202026]"
+									className="inline-flex items-center rounded-lg border border-[#10a37f] px-2 py-1 text-xs text-[#10a37f] transition-colors hover:border-transparent hover:bg-[var(--color-action-fill-hover)] hover:text-white dark:border-[#19c37d] dark:text-[#19c37d] dark:hover:bg-[var(--color-action-fill-hover)] dark:hover:text-white"
 								>
 									Apply as Description
 								</button>
@@ -975,7 +967,7 @@ function renderComposerSection(
 									{values.map((v, i) => (
 										<li
 											key={`${v}-${i}`}
-											className="max-w-full min-w-0 rounded-lg bg-[#f1f8e5] px-2 py-0.5 text-[#76b900] dark:bg-[#8ad21a]/12 dark:text-[#8ad21a]"
+											className="max-w-full min-w-0 rounded-lg bg-[#e7f6f1] px-2 py-0.5 text-[#10a37f] dark:bg-[#19c37d]/12 dark:text-[#19c37d]"
 										>
 											<Text text={v} />
 										</li>
@@ -1065,7 +1057,7 @@ function renderComposerSection(
 					}
 					rowClassName={
 						catalog
-							? 'border-b border-[#e9eaea] transition-colors last:border-b-0 hover:bg-[#f1f8e5] hover:text-[#76b900] dark:border-[#2e2e33] dark:hover:bg-[#27272e] dark:hover:text-[#8ad21a]'
+							? 'border-b border-[#e9eaea] transition-colors last:border-b-0 hover:bg-[#e7f6f1] hover:text-[#10a37f] dark:border-[#2e2e33] dark:hover:bg-[#27272e] dark:hover:text-[#19c37d]'
 							: 'border-b border-zinc-100 transition-colors hover:bg-zinc-50/80 dark:border-zinc-800 dark:hover:bg-zinc-900/50'
 					}
 					columns={section.columns.map((col) => {

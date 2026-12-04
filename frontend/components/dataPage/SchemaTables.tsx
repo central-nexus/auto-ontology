@@ -520,7 +520,7 @@ export const SchemaTables = ({
 						<button
 							type="button"
 							onClick={retry}
-							className="inline-flex h-9 items-center rounded-lg border border-[#76b900] px-4 text-[#76b900] transition-colors hover:border-transparent hover:bg-[var(--color-action-fill-hover)] hover:text-white dark:border-[#8ad21a] dark:text-[#8ad21a] dark:hover:bg-[var(--color-action-fill-hover)] dark:hover:text-[#202026]"
+							className="inline-flex h-9 items-center rounded-lg border border-[#10a37f] px-4 text-[#10a37f] transition-colors hover:border-transparent hover:bg-[var(--color-action-fill-hover)] hover:text-white dark:border-[#19c37d] dark:text-[#19c37d] dark:hover:bg-[var(--color-action-fill-hover)] dark:hover:text-white"
 						>
 							Retry
 						</button>

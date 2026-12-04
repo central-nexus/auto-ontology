@@ -11,18 +11,19 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
-	--color-foreground: #171b20;
+	--color-foreground: #0d0d0d;
 
 	/*
-	 * Design-system colors (Figma "★ Design System" → variables, "AO-IL Theme"). Light values
-	 * live here; dark values are swapped in below under :root[data-theme='dark'].
+	 * Light values live here; dark values are swapped in below under
+	 * :root[data-theme='dark']. Neutrals and the accent follow the OpenAI
+	 * palette: near-black text, cool gray surfaces, and #10a37f green.
 	 */
 
-	/* Text (variables: Text/*) */
-	--color-heading: #171b20;
-	--color-body: #2b3036; /* Text/Primary */
-	--color-secondary: #5a5e64;
-	--color-disabled: #8d9096;
+	/* Text */
+	--color-heading: #0d0d0d;
+	--color-body: #0d0d0d;
+	--color-secondary: #6e6e80;
+	--color-disabled: #8e8ea0;
 
 	/*
 	 * Typography (Figma "Typography"): SF Pro, which cannot be bundled, so it is the system
@@ -49,21 +50,21 @@
 	--color-link-hover: #0a95ff;
 	--color-text-edit: #b9dafe;
 
-	/* Background/* */
-	--color-surface-system: #f5f7f9;
-	--color-surface-notification: #edeff0;
+	/* Background */
+	--color-surface-system: #f7f7f8;
+	--color-surface-notification: #ececf1;
 	--color-surface-default: #ffffff;
 	--color-surface-code: #252a30;
 	--color-surface-text-edit: #f1f8ff;
 	--color-surface-popup: rgb(76 80 84 / 0.75);
 
-	/* Action/* (NVIDIA green) */
-	--color-action: #76b900;
-	--color-action-dark-hover: #56a700;
-	--color-action-selected: #ddedbf;
-	--color-action-light-hover: #f1f8e5;
-	--color-action-fill: #4f8a00;
-	--color-action-fill-hover: #356900;
+	/* Action (OpenAI green) */
+	--color-action: #10a37f;
+	--color-action-dark-hover: #0c7a61;
+	--color-action-selected: #d3f3e8;
+	--color-action-light-hover: #e7f6f1;
+	--color-action-fill: #10a37f;
+	--color-action-fill-hover: #0c7a61;
 
 	/* Status/* and Status BG/* (status color at 20%) */
 	--color-error: #ea0027;
@@ -77,9 +78,9 @@
 	--color-error-text: #a80019;
 	--color-warning-text: #8a6400;
 
-	/* Illustration/* */
-	--color-illustration-green: #ddedbf;
-	--color-illustration-green-light: #f1f8e5;
+	/* Illustration */
+	--color-illustration-green: #d3f3e8;
+	--color-illustration-green-light: #e7f6f1;
 
 	/* Effect/* (shadows) */
 	--color-shadow-ambient: rgb(24 39 75 / 0.08);
@@ -136,13 +137,13 @@
 	 * are overridden; 300–600 are shared between light borders and dark text, so
 	 * they keep Tailwind's defaults until those usages move to the tokens above.
 	 */
-	--color-zinc-50: #f5f7f9;
-	--color-zinc-100: #f4f4f5; /* Grey 100 – headers */
-	--color-zinc-200: #e9eaea; /* Grey 200 – dividers */
-	--color-zinc-700: #3f3f46; /* Grey 300 – strong (dark) */
-	--color-zinc-800: #2e2e33; /* Grey 200 – dividers (dark) */
-	--color-zinc-900: #222226; /* Default surface (dark) */
-	--color-zinc-950: #121214; /* System surface (dark) */
+	--color-zinc-50: #f7f7f8;
+	--color-zinc-100: #f4f4f4; /* headers */
+	--color-zinc-200: #e5e5e5; /* dividers */
+	--color-zinc-700: #424242; /* strong (dark) */
+	--color-zinc-800: #2f2f2f; /* dividers (dark) */
+	--color-zinc-900: #212121; /* raised surface (dark) */
+	--color-zinc-950: #171717; /* system surface (dark) */
 
 	/*
 	 * The design system's typeface (SF Pro). It cannot be bundled, so it is the
@@ -190,35 +191,35 @@
    Plain custom properties, not @theme ones, so they are always emitted. */
 :root {
 	--color-menu-surface: var(--color-surface-default);
-	--color-menu-header: #f4f4f5;
-	--color-menu-divider: #e9eaea;
+	--color-menu-header: #f4f4f4;
+	--color-menu-divider: #e5e5e5;
 }
 
 :root[data-theme='dark'] {
-	--color-foreground: #ffffff;
+	--color-foreground: #ececec;
 
-	--color-heading: #ffffff;
-	--color-body: #f0f0f3;
-	--color-secondary: #b8b8c1;
-	--color-disabled: #8a8a94;
+	--color-heading: #ececec;
+	--color-body: #ececec;
+	--color-secondary: #b4b4b4;
+	--color-disabled: #8e8e8e;
 	--color-text-edit: #244973;
 	--color-link: #589bf2;
 	--color-link-hover: #80bfff;
 
-	--color-surface-system: #121214;
-	--color-surface-notification: #1b1b1d;
-	--color-surface-default: #222226;
-	--color-surface-code: #0d0d0f;
+	--color-surface-system: #171717;
+	--color-surface-notification: #2f2f2f;
+	--color-surface-default: #212121;
+	--color-surface-code: #0d0d0d;
 	--color-surface-text-edit: rgb(120 170 235 / 0.12);
 	--color-surface-popup: rgb(9 9 11 / 0.8);
 
-	--color-action: #8ad21a;
-	--color-action-dark-hover: #639800;
-	--color-action-selected: rgb(138 210 26 / 0.28);
-	--color-action-light-hover: rgb(138 210 26 / 0.12);
-	--color-action-fill: #8ad21a;
-	--color-action-fill-hover: #b9f35a;
-	--color-on-action: #121214;
+	--color-action: #19c37d;
+	--color-action-dark-hover: #0c7a61;
+	--color-action-selected: rgb(25 195 125 / 0.22);
+	--color-action-light-hover: rgb(25 195 125 / 0.12);
+	--color-action-fill: #10a37f;
+	--color-action-fill-hover: #0c7a61;
+	--color-on-action: #ffffff;
 
 	--color-error-text: #ff8f8f;
 	--color-warning-text: #ffd233;
@@ -231,16 +232,16 @@
 	--color-warning-bg: rgb(255 210 51 / 0.2);
 	--color-link-hover-bg: rgb(128 191 255 / 0.2);
 
-	--color-illustration-green: #333e24;
-	--color-illustration-green-light: #2a3025;
+	--color-illustration-green: #16352c;
+	--color-illustration-green-light: #122b24;
 
 	--color-shadow-ambient: rgb(0 0 0 / 0.28);
 	--color-shadow-key: rgb(0 0 0 / 0.36);
 	--color-shadow-menu: rgb(0 0 0 / 0.6);
 
 	--color-menu-surface: var(--color-surface-default);
-	--color-menu-header: #27272e;
-	--color-menu-divider: #3a3a43;
+	--color-menu-header: #2f2f2f;
+	--color-menu-divider: #424242;
 	--color-shadow-backdrop: rgb(0 0 0 / 0.24);
 
 	--color-obj-metric: #f5ca63;

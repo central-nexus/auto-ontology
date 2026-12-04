@@ -112,7 +112,7 @@ const useLiveOwnerOptions = (section: ComposerOwnerSection): ComposerOwnerOption
 
 /** "AO-IL Tags": the design's pill, in the action's green tint; a protected tag is semibold. */
 const AO_TAG_PILL =
-	'inline-flex h-6 max-w-full items-center rounded-lg border border-[#76b900] bg-[var(--color-action-selected)] px-2 text-sm text-[#76b900] dark:border-[#8ad21a] dark:text-[#8ad21a]';
+	'inline-flex h-6 max-w-full items-center rounded-lg border border-[#10a37f] bg-[var(--color-action-selected)] px-2 text-sm text-[#10a37f] dark:border-[#19c37d] dark:text-[#19c37d]';
 
 /** Set by a page drawn in the design's catalog style, so its side cards match its main cards. */
 export const CatalogPanelContext = createContext(false);
@@ -163,7 +163,7 @@ const PanelBlock = ({
 			<div
 				className={`min-w-0 rounded-lg border bg-surface-default p-3.5 dark:bg-zinc-950 ${
 					editing
-						? 'border-[#76b900]/60 ring-1 ring-[#76b900]/10'
+						? 'border-[#10a37f]/60 ring-1 ring-[#10a37f]/10'
 						: 'border-zinc-200/90 dark:border-zinc-700/90'
 				}`}
 			>
@@ -349,7 +349,7 @@ const TagList = ({ tags }: { tags: ComposerTagChip[] }) => {
 						// outline buttons are.
 						<Link
 							href={tagPath(tag.id)}
-							className={`${AO_TAG_PILL} transition-colors hover:bg-[#4f8a00] hover:text-white dark:hover:bg-[#8ad21a] dark:hover:text-[#18181b] ${isProtectedTag(tag) ? 'font-semibold' : ''}`}
+							className={`${AO_TAG_PILL} transition-colors hover:bg-[#10a37f] hover:text-white dark:hover:bg-[#10a37f] dark:hover:text-white ${isProtectedTag(tag) ? 'font-semibold' : ''}`}
 						>
 							<Text text={tag.name} />
 						</Link>

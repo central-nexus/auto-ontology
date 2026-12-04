@@ -142,12 +142,12 @@ const CANVAS_BACKGROUND_DARK = '#121214';
 // library's hardcoded white pill (which swallowed the light label text
 // used in dark mode above).
 const HOVER_LABEL_BACKGROUND_LIGHT = '#ffffff';
-const HOVER_LABEL_BACKGROUND_DARK = '#222226';
+const HOVER_LABEL_BACKGROUND_DARK = '#212121';
 
 const prefersDarkMode = () =>
 	typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark';
 
-const EDGE_BRAND_COLOR = '#76b900';
+const EDGE_BRAND_COLOR = '#10a37f';
 
 const hexToRgb = (hex: string) => {
 	const value = hex.replace('#', '');
