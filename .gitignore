@@ -33,6 +33,8 @@ npm-debug.log*
 # local env files
 .env*.local
 .env
+# Machine-local Compose overrides (external Postgres, no bundled pgAdmin).
+docker-compose.override.yml
 
 # DuckDB database files
 *.duckdb

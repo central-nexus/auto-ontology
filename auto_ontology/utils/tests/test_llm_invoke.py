@@ -19,6 +19,7 @@ from auto_ontology.utils import llm_invoke
 from auto_ontology.utils.llm_invoke import (
     _structured_output_kwargs,
     _system_messages_first,
+    _use_openai_chat,
 )
 
 
@@ -67,6 +68,23 @@ def test_other_models_keep_the_langchain_default() -> None:
     """json_schema is preferred where supported, so nothing is forced for them."""
     for name in ("nvidia/nemotron-3.5-lightning-30b-a3b", "gpt-4o", ""):
         assert _structured_output_kwargs(_Model(name)) == {}
+
+
+def test_deepseek_uses_function_calling() -> None:
+    """DeepSeek accepts tool calls and rejects OpenAI json_schema response_format."""
+    assert _structured_output_kwargs(_Model("deepseek-chat")) == {
+        "method": "function_calling"
+    }
+
+
+def test_deepseek_endpoint_uses_the_openai_client() -> None:
+    """ChatNVIDIA would send NVIDIA fields that api.deepseek.com rejects."""
+    assert _use_openai_chat("deepseek-chat", "https://api.deepseek.com")
+    assert _use_openai_chat("deepseek-chat", "https://api.deepseek.com/v1")
+    assert not _use_openai_chat(
+        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "https://integrate.api.nvidia.com/v1",
+    )
 
 
 def test_a_client_exposing_model_instead_of_model_name_still_matches() -> None:
