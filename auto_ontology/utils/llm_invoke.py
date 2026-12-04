@@ -12,6 +12,7 @@ import threading
 import time
 import weakref
 from typing import Iterator, Type, TypeVar
+from urllib.parse import urlparse
 
 import requests as _requests
 from langchain_core.language_models import BaseChatModel
@@ -211,6 +212,21 @@ _NON_REASONING_MODEL_NAME = resolve("NON_REASONING", "MODEL")
 _NON_REASONING_API_KEY = resolve("NON_REASONING", "API_KEY")
 
 
+def _use_openai_chat(model: str, base_url: str) -> bool:
+    """Whether *model* at *base_url* must be called with ``ChatOpenAI``.
+
+    ``openai/``, ``azure/``, and ``aws/`` model ids are OpenAI-compatible
+    gateways. DeepSeek's API is the same protocol, but its model ids
+    (``deepseek-chat``) do not carry those prefixes, so the host is what
+    selects the client. ``ChatNVIDIA`` sends NVIDIA request fields that
+    DeepSeek rejects.
+    """
+    if model.startswith(("openai/", "azure/", "aws/")):
+        return True
+    host = (urlparse(base_url).hostname or "").lower()
+    return host == "api.deepseek.com" or host.endswith(".deepseek.com")
+
+
 def _build_client(
     *,
     model: str,
@@ -221,24 +237,31 @@ def _build_client(
 ) -> BaseChatModel:
     """Build a chat client for the given model/endpoint.
 
-    OpenAI-family models (``openai/``, ``azure/``, ``aws/`` prefixes) go through
-    ``ChatOpenAI``, which supports structured output. Everything else uses
-    ``ChatNVIDIA``.
+    OpenAI-compatible endpoints (OpenAI-family model ids, and DeepSeek) go
+    through ``ChatOpenAI``, which supports structured output. Everything else
+    uses ``ChatNVIDIA``.
     """
-    if model.startswith(("openai/", "azure/", "aws/")):
+    if _use_openai_chat(model, base_url):
         from langchain_openai import ChatOpenAI
 
+        # temperature omitted for openai/azure/aws: gpt-5.x/o-series reject any
+        # explicit value and only allow the server default (1). Unset =>
+        # langchain sends no temperature field, so the provider default applies.
+        # DeepSeek accepts temperature, and callers pass 0 so SQL generation
+        # stays deterministic.
+        temperature_kwargs = (
+            {}
+            if model.startswith(("openai/", "azure/", "aws/"))
+            else {"temperature": temperature}
+        )
         return ChatOpenAI(
             model=model,
             api_key=api_key,
             base_url=base_url,
-            # temperature omitted: gpt-5.x/o-series reject any explicit value and
-            # only allow the server default (1). Unset => langchain sends no
-            # temperature field, so the provider default applies.
-            # temperature=temperature,
             max_tokens=max_tokens,
             timeout=LLM_INVOKE_TIMEOUT_S,
             max_retries=0,
+            **temperature_kwargs,
         )
 
     from langchain_nvidia_ai_endpoints import ChatNVIDIA
@@ -415,11 +438,19 @@ def _ensure_non_system_message(messages: list[BaseMessage]) -> list[BaseMessage]
     return converted
 
 
+def _model_name(llm: BaseChatModel) -> str:
+    return str(getattr(llm, "model_name", "") or getattr(llm, "model", "") or "")
+
+
 def _is_claude(llm: BaseChatModel) -> bool:
     """True when *llm* serves an Anthropic/Claude model, matched by name."""
-    model = str(getattr(llm, "model_name", "") or getattr(llm, "model", "") or "")
-    lowered = model.lower()
+    lowered = _model_name(llm).lower()
     return "anthropic" in lowered or "claude" in lowered
+
+
+def _is_deepseek(llm: BaseChatModel) -> bool:
+    """True when *llm* is a DeepSeek model, matched by name."""
+    return "deepseek" in _model_name(llm).lower()
 
 
 def _system_messages_first(
@@ -474,6 +505,11 @@ def _structured_output_kwargs(llm: BaseChatModel) -> dict:
     """
     if _is_claude(llm):
         return {"method": "function_calling", "tool_choice": None}
+    # DeepSeek's JSON mode is ``json_object``, not the OpenAI ``json_schema``
+    # payload langchain sends by default. Tool calls are supported on
+    # ``deepseek-chat`` and are what structured output needs here.
+    if _is_deepseek(llm):
+        return {"method": "function_calling"}
     return {}
 
 

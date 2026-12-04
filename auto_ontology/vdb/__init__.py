@@ -7,6 +7,7 @@
 import functools
 
 from auto_ontology.infra.postgres import get_postgres_connection_string
+from auto_ontology.vdb.dimensions import stored_embed_dimensions
 from auto_ontology.vdb.postgres import PostgresVDB
 
 DATA_VDB_COLLECTION: str = "data_objects_layer"
@@ -68,6 +69,7 @@ def get_vdb(
         "connection_string": connection_string,
         "collection_name": collection_name,
         "schema_name": VDB_SCHEMA,
+        "vector_size": stored_embed_dimensions(),
     }
     if database_name:
         kwargs["database_name"] = database_name

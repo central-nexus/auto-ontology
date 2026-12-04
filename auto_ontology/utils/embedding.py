@@ -4,11 +4,15 @@
 
 """Text embedding against the configured NIM / inference-api endpoint.
 
-Both endpoints speak the OpenAI ``/embeddings`` API, plus three NVIDIA fields
+NVIDIA endpoints speak the OpenAI ``/embeddings`` API, plus three NVIDIA fields
 sent through ``extra_body``. ``input_type`` is the one that matters: NVIDIA's
 embedding models are asymmetric, so a stored row must be embedded as a
 ``passage`` and a search string as a ``query``. Mixing them up raises no error
 -- it just makes every search worse.
+
+Qwen on DashScope's compatible-mode endpoint rejects those NVIDIA fields. It
+takes the OpenAI ``dimensions`` argument instead. ``EMBED_DIMENSIONS`` must be
+the width that call returns, because that is also the pgvector column width.
 
 Some deployments ignore ``input_type`` (see ``_TEXT_PREFIXED_MODELS``); for
 those the type is written into the text as a ``query: `` / ``passage: ``
@@ -23,11 +27,13 @@ from __future__ import annotations
 import itertools
 import logging
 import math
+import os
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Callable, Iterator, Literal
+from urllib.parse import urlparse
 
 import httpx
 from openai import APIStatusError, Omit, OpenAI
@@ -96,6 +102,30 @@ class EmbedParams:
     inference_batch_size: int = 32
     nim_http_max_concurrent: int = 32
     request_timeout_s: float = 600.0
+    # Sent as the OpenAI ``dimensions`` argument when set. NVIDIA models omit it.
+    dimensions: int | None = None
+
+
+def _positive_int(name: str, raw: str) -> int:
+    try:
+        value = int(raw)
+    except ValueError:
+        raise ValueError(f"{name} must be an integer, got {raw!r}") from None
+    if value <= 0:
+        raise ValueError(f"{name} must be a positive integer, got {raw!r}")
+    return value
+
+
+def _embed_limits() -> dict[str, Any]:
+    """Batch size and output width overrides. Unset fields keep EmbedParams defaults."""
+    # Imported here so this module can load without initializing the vdb package.
+    from auto_ontology.vdb.dimensions import configured_embed_dimensions
+
+    limits: dict[str, Any] = {"dimensions": configured_embed_dimensions()}
+    raw_batch = os.environ.get("EMBED_BATCH_SIZE", "").strip()
+    if raw_batch:
+        limits["inference_batch_size"] = _positive_int("EMBED_BATCH_SIZE", raw_batch)
+    return limits
 
 
 def get_embed_params() -> EmbedParams:
@@ -103,7 +133,17 @@ def get_embed_params() -> EmbedParams:
         embed_invoke_url=_EMBED_ENDPOINT,
         model_name=_EMBED_MODEL,
         api_key=_EMBED_API_KEY,
+        **_embed_limits(),
     )
+
+
+def _is_qwen_embeddings(endpoint: str) -> bool:
+    """DashScope / Qwen compatible-mode hosts reject NVIDIA embedding fields."""
+    host = (urlparse(endpoint).hostname or "").lower()
+    return host in {
+        "dashscope.aliyuncs.com",
+        "dashscope-intl.aliyuncs.com",
+    } or host.endswith((".qianwenaiapi.com", ".qwencloudapi.com"))
 
 
 # ---------------------------------------------------------------------------
@@ -185,18 +225,25 @@ def embed_texts(
     prefix = _text_prefix(params.model_name, input_type)
 
     def _embed_batch(indices: tuple[int, ...]) -> None:
-        response = client.embeddings.create(
-            model=params.model_name,
-            input=[prefix + stripped[i] for i in indices],
-            encoding_format="float",
-            extra_body={
+        # NVIDIA's asymmetric models need input_type. Qwen's compatible-mode
+        # endpoint returns 400 for those extra fields and takes ``dimensions``.
+        request: dict[str, Any] = {
+            "model": params.model_name,
+            "input": [prefix + stripped[i] for i in indices],
+            "encoding_format": "float",
+            "timeout": timeout or params.request_timeout_s,
+            "extra_headers": None if params.api_key else _NO_AUTH,
+        }
+        if _is_qwen_embeddings(params.embed_invoke_url):
+            if params.dimensions is not None:
+                request["dimensions"] = params.dimensions
+        else:
+            request["extra_body"] = {
                 "input_type": input_type,
                 "truncate": "END",
                 "modality": params.embed_modality,
-            },
-            timeout=timeout or params.request_timeout_s,
-            extra_headers=None if params.api_key else _NO_AUTH,
-        )
+            }
+        response = client.embeddings.create(**request)
         returned = [item.index for item in response.data]
         if sorted(returned) != list(range(len(indices))):
             # Exactly one vector per input. A missing one would leave a row

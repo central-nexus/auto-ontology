@@ -126,6 +126,28 @@ def test_a_model_that_ignores_input_type_gets_it_as_a_text_prefix(
     assert body["input_type"] == input_type
 
 
+def test_qwen_sends_dimensions_and_omits_nvidia_fields(endpoint) -> None:
+    """DashScope compatible-mode returns 400 for input_type, truncate, modality."""
+    seen = endpoint(_ok)
+
+    embed_texts(
+        ["  orders  "],
+        _params(
+            model_name="qwen3.7-text-embedding-flash",
+            embed_invoke_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+            dimensions=1024,
+        ),
+        "query",
+    )
+
+    assert json.loads(seen[0].content) == {
+        "model": "qwen3.7-text-embedding-flash",
+        "input": ["orders"],
+        "encoding_format": "float",
+        "dimensions": 1024,
+    }
+
+
 def test_the_hosted_nemotron_3_5_model_gets_input_type_without_a_prefix(
     endpoint: Callable[[Handler], list[httpx.Request]],
 ) -> None:
