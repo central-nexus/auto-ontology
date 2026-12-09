@@ -83,6 +83,32 @@ Every tool reads. Nothing here modifies the catalog, the glossary, or the
 underlying databases.
 """
 
+# Same handshake with the text-to-SQL tool removed. Production Ctnx sessions
+# set AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY so a client cannot call ask_question.
+SEMANTIC_INSTRUCTIONS = """\
+Auto Ontology answers questions about an organisation's
+structured data. It holds a compiled semantic layer — a glossary of business
+terms mapped onto real database columns and reviewed SQL expressions — over the
+databases this deployment is connected to.
+
+This session is semantic-only. It does not run SQL and it does not answer
+a question by executing a query.
+
+1. `search_terms` to find out what a business word means here.
+2. `check_answerable` if you are unsure the question is in scope.
+3. `check_readiness` when a read comes back empty and the deployment may
+   not be set up.
+
+Work through the semantic layer, not around it. `get_term_columns` tells you
+which physical columns a term stands for, `get_term_sql_attributes` and
+`get_sql_attribute` give you expressions that were already reviewed here, and
+`describe_table` says what a table means rather than only its shape. There is
+deliberately no tool for browsing databases, schemas, or raw columns.
+
+Every tool reads. Nothing here modifies the catalog, the glossary, or the
+underlying databases.
+"""
+
 
 def load_spec(settings: Settings) -> dict[str, Any]:
     """Read and validate the OpenAPI document the tools are generated from."""
@@ -203,13 +229,14 @@ def build_server(settings: Settings) -> tuple[FastMCP, httpx.AsyncClient]:
         # Forwarded to the FastMCP constructor. Without an explicit version the
         # handshake advertises FastMCP's own, which reads as a Auto Ontology version to
         # anyone looking at the client's server list.
-        instructions=INSTRUCTIONS,
+        instructions=SEMANTIC_INSTRUCTIONS if settings.semantic_only else INSTRUCTIONS,
         version=get_version(),
         icons=load_icons(),
         auth=build_auto_ontology_auth(settings),
     )
 
-    chat.register(mcp, settings, client)
+    if not settings.semantic_only:
+        chat.register(mcp, settings, client)
     readiness.register(mcp, settings, client)
 
     logger.info(
@@ -226,6 +253,7 @@ __all__ = [
     "BEARER_HEADER",
     "ICON_PATH",
     "INSTRUCTIONS",
+    "SEMANTIC_INSTRUCTIONS",
     "SERVER_NAME",
     "CallerAuth",
     "build_client",

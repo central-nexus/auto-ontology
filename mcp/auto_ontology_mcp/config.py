@@ -67,6 +67,10 @@ class Settings:
     # the server names for itself is the one they dialled — so a bind address
     # that is not how anyone addresses it needs this set explicitly.
     public_url: str = ""
+    # Opt-in. Unset and false keep the upstream tool list, including
+    # ``ask_question``. True drops that tool and the handshake text that
+    # points at it (ADR-0005).
+    semantic_only: bool = False
 
 
 def _positive_float(name: str, default: float) -> float:
@@ -93,6 +97,18 @@ def _port(name: str, default: int) -> int:
     if not 1 <= value <= 65535:
         raise ConfigError(f"{name} must be a valid port, got {value}")
     return value
+
+
+def _semantic_only() -> bool:
+    """``AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY``: unset or false keeps ``ask_question``."""
+    raw = (os.environ.get("AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY") or "").strip().lower()
+    if raw in {"", "0", "false", "no", "off"}:
+        return False
+    if raw in {"1", "true", "yes", "on"}:
+        return True
+    raise ConfigError(
+        f"AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY must be true or false, got {raw!r}"
+    )
 
 
 def _public_url(host: str, port: int) -> str:
@@ -141,6 +157,7 @@ def load_settings() -> Settings:
             "AUTO_ONTOLOGY_MCP_CHAT_TIMEOUT_S", DEFAULT_CHAT_TIMEOUT_S
         ),
         public_url=_public_url(host, port),
+        semantic_only=_semantic_only(),
     )
 
 

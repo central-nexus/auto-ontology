@@ -34,7 +34,9 @@ from auto_ontology_mcp.tools import CURATED
 from auto_ontology_mcp import get_version
 
 
-def _settings(spec_path: Path = DEFAULT_SPEC_PATH) -> Settings:
+def _settings(
+    spec_path: Path = DEFAULT_SPEC_PATH, *, semantic_only: bool = False
+) -> Settings:
     return Settings(
         api_url="http://auto_ontology.test",
         spec_path=spec_path,
@@ -43,6 +45,7 @@ def _settings(spec_path: Path = DEFAULT_SPEC_PATH) -> Settings:
         timeout_s=30.0,
         chat_timeout_s=900.0,
         public_url="http://127.0.0.1:3003",
+        semantic_only=semantic_only,
     )
 
 
@@ -150,6 +153,25 @@ def test_instructions_point_at_the_primary_tool() -> None:
     assert "ask_question" in INSTRUCTIONS
     assert "check_answerable" in INSTRUCTIONS
     assert "check_readiness" in INSTRUCTIONS
+
+
+def test_semantic_only_omits_ask_question() -> None:
+    mcp, client = build_server(_settings(semantic_only=True))
+
+    async def run() -> list[Any]:
+        try:
+            async with Client(mcp) as session:
+                return await session.list_tools()
+        finally:
+            await client.aclose()
+
+    names = {tool.name for tool in asyncio.run(run())}
+    assert "ask_question" not in names
+    assert names == {spec.name for spec in CURATED} | {"check_readiness"}
+    instructions = getattr(mcp, "instructions", "") or ""
+    assert "ask_question" not in instructions
+    assert "search_terms" in instructions
+    assert "check_readiness" in instructions
 
 
 def _sent_headers(

@@ -24,7 +24,6 @@
 		"prompt": ["read"],
 		"analysis": ["read"],
 		"conversation": ["read", "write"],
-		"chat": ["use"],
 		"catalog": ["read"],
 		"connection": ["read"],
 		"zone": ["read"],

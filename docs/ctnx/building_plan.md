@@ -217,7 +217,7 @@ Out of scope (do not do even if convenient):
 
 ### FORK-07 Expose read-only semantic MCP to DeepSeek harness and REST to ctnx-retrieval
 
-- **Status:** todo
+- **Status:** done (2026-12-09). `AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY=true` omits `ask_question`. Viewer REST for retrieval is HTTP 200 on reads and 403 on write and chat. Live harness OAuth is still open.
 - **Milestone:** M4
 - **Depends on:** FORK-01, ADR-0005 (Accepted), `ctnx-agent-plugins` harness discovery (M4), `ctnx-retrieval` semantic expansion (M3)
 - **What and why:** Implement the ADR-0005 opt-in semantic-only mode
@@ -232,15 +232,16 @@ Out of scope (do not do even if convenient):
   `mcp/auto_ontology_mcp/server.py`, `mcp/tests/test_server.py`,
   `mcp/tests/test_config.py`.
 - **Acceptance criteria:**
-  - [ ] With `AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY` unset or `false`, `auto-ontology-mcp` behaves identically to upstream (all 9 tools registered).
-  - [ ] With `AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY=true`, `ask_question` is absent from MCP `tools/list`, handshake instructions omit `ask_question`, and all 8 semantic read tools work over `/mcp`.
-  - [ ] A dedicated viewer-role service account (`catalog:read` only, no `catalog:edit` or `chat:use`) works for `ctnx-retrieval` over Next.js `:3000` REST (`x-api-key`) and gets 403 on write/chat endpoints.
-  - [ ] All MCP unit tests pass.
+  - [x] With `AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY` unset or `false`, `auto-ontology-mcp` behaves identically to upstream (all 9 tools registered).
+  - [x] With `AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY=true`, `ask_question` is absent from MCP `tools/list`, handshake instructions omit `ask_question`, and all 8 semantic read tools work over `/mcp`.
+  - [x] A dedicated viewer-role service account (`catalog:read` only, no `catalog:edit` or `chat:use`) works for `ctnx-retrieval` over Next.js `:3000` REST (`x-api-key`) and gets 403 on write/chat endpoints.
+  - [x] All MCP unit tests pass.
 - **Verification:**
   ```bash
   cd mcp && uv run pytest -q
   uv run ruff check mcp/ && uv run ruff format --check mcp/
   ```
+- **Evidence:** `cd mcp && uv run pytest -q`: 92 passed. The packaged icon was the old NVIDIA mark and failed `test_icon_matches_the_frontend_favicon`; it now matches `frontend/public/favicon.svg`. Ruff check and format check passed. Viewer `fork-retrieval@example.com`: `GET /api/terms` 200, `POST /api/sql-attributes` 403, `POST /api/chat/completions` 403. Viewer `chat:use` was removed in both `access.json` files so that 403 is real; admins still have `chat:use`. `ctnx-agent-plugins/manifests/mcp/semantic.yaml` already allowlists the 8 read tools and denies `ask_question`. A live OAuth session from the harness was not opened.
 - **Out of scope:** Writing harness plugin manifests (owned by `ctnx-agent-plugins`); modifying `ctnx-retrieval` code.
 
 ### FORK-08 Upstream-sync rehearsal and regression gate

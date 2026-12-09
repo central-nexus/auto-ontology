@@ -28,6 +28,7 @@ _VARS = (
     "AUTO_ONTOLOGY_MCP_TIMEOUT_S",
     "AUTO_ONTOLOGY_MCP_CHAT_TIMEOUT_S",
     "AUTO_ONTOLOGY_MCP_PUBLIC_URL",
+    "AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY",
 )
 
 
@@ -36,6 +37,23 @@ def clean_env(monkeypatch: MonkeyPatch) -> None:
     """Ignore whatever the developer happens to have exported."""
     for name in _VARS:
         monkeypatch.delenv(name, raising=False)
+
+
+def test_semantic_only_defaults_off() -> None:
+    assert load_settings().semantic_only is False
+
+
+def test_semantic_only_accepts_true_and_false(monkeypatch: MonkeyPatch) -> None:
+    monkeypatch.setenv("AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY", "false")
+    assert load_settings().semantic_only is False
+    monkeypatch.setenv("AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY", "true")
+    assert load_settings().semantic_only is True
+
+
+def test_semantic_only_rejects_other_values(monkeypatch: MonkeyPatch) -> None:
+    monkeypatch.setenv("AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY", "maybe")
+    with pytest.raises(ConfigError, match="AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY"):
+        load_settings()
 
 
 def test_starts_with_nothing_configured() -> None:
@@ -48,6 +66,7 @@ def test_starts_with_nothing_configured() -> None:
     assert settings.timeout_s == DEFAULT_TIMEOUT_S
     assert settings.chat_timeout_s == DEFAULT_CHAT_TIMEOUT_S
     assert settings.spec_path == DEFAULT_SPEC_PATH
+    assert settings.semantic_only is False
 
 
 def test_holds_no_credential_of_its_own() -> None:

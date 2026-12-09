@@ -22,7 +22,9 @@ position, trade, and PM-map columns. Pod has no table in this copy. Scoped
 export SHA-256
 `05d654caefd680e42e7eaeb2036b727a1205718a592cfc281631c19fdbd265b2`.
 `FORK-04` added measure, currency, and availability tags plus 11 validated
-SQL attributes on the priority metrics.
+SQL attributes on the priority metrics. `FORK-07` adds
+`AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY` and removes `chat:use` from the viewer
+role so a retrieval token cannot open fork chat.
 ADRs `0003`–`0005` are **Accepted**.
 `semantic_compilation_enabled` is stored `false`; status `calculated` is
 `true` because Terms already exist.
@@ -33,15 +35,15 @@ ADRs `0003`–`0005` are **Accepted**.
 | --- | --- | --- |
 | M0 Memory system | done | `project_context.md`, `docs/ctnx/{adr/,progress.md,building_plan.md}` created without modifying upstream docs/skills |
 | M3 Semantic layer online | in progress | `FORK-01` through `FORK-06` done for the fork tasks in this milestone |
-| M4 Data Analyst end to end | in progress | `FORK-05` endpoint linkage is done. `FORK-07` remains |
+| M4 Data Analyst end to end | in progress | `FORK-05` and `FORK-07` done. Live harness OAuth against the MCP server is still open |
 
 ## In progress
 
-- None. `FORK-06` is done.
+- None. `FORK-07` is done.
 
 ## Next up
 
-- `FORK-07`: add `AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY` and a viewer REST account for `ctnx-retrieval`.
+- `FORK-08`: rehearse an upstream merge and record the conflict checklist. Live harness OAuth is still open and does not block that rehearsal.
 
 ## Blockers / open questions
 
@@ -60,6 +62,22 @@ ADRs `0003`–`0005` are **Accepted**.
   `Settings → Rules` or an idempotent post-import script.
 
 ## Recent log
+
+- **2026-12-09, Builder:** Finished `FORK-07`.
+  `AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY=true` drops `ask_question` and the
+  handshake text that names it. Unset or `false` still registers all 9
+  tools. `cd mcp && uv run pytest -q`: 92 passed. The packaged icon now
+  matches `frontend/public/favicon.svg`, which is what
+  `test_icon_matches_the_frontend_favicon` checks. Ruff check and format
+  check passed. Viewer accounts no longer have `chat:use`
+  (`frontend/auth/access.json` and
+  `auto_ontology/server/users/access.json`). Local account
+  `fork-retrieval@example.com`: `GET /api/terms` 200, SQL-attribute create
+  403, chat completions 403. The frontend image was rebuilt so that
+  permission is what `:3000` enforces. The harness manifest
+  `ctnx-agent-plugins/manifests/mcp/semantic.yaml` already allowlists the
+  8 read tools and denies `ask_question`. A live OAuth session was not
+  opened. Next: `FORK-08`.
 
 - **2026-12-09, Builder:** Finished `FORK-06`. Created groups Risk, Treasury,
   Ops, and Finance. Their group role is `admin` so a member can edit rows
