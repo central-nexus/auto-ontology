@@ -191,7 +191,7 @@ Out of scope (do not do even if convenient):
 
 ### FORK-06 Domain-owner certification workflow and publication runbook
 
-- **Status:** todo
+- **Status:** done (2026-12-09). Groups Risk, Treasury, Ops, and Finance exist. A viewer in Risk can certify `RiskMeasure` and receives 403 on `Fund`. Runbook: `docs/ctnx/reference/certification-and-publication.md`.
 - **Milestone:** M3
 - **Depends on:** FORK-03, FORK-04
 - **What and why:** Set up owner groups (`user_group`) for domain owners (Risk,
@@ -205,13 +205,14 @@ Out of scope (do not do even if convenient):
 - **Touches:** `docs/ctnx/reference/certification-and-publication.md` (new),
   fork `user_group` / `owner_id` assignments (data/UI).
 - **Acceptance criteria:**
-  - [ ] Domain owner groups (Risk, Treasury, Ops, Finance) exist and non-admin owners can edit/certify only their owned Terms/attributes (verified via a 200 on owned Term and 403 on unowned Term).
-  - [ ] Runbook documents the exact staged publication receipt (scope, SHA-256 backup, before/after diff, positive/negative probes, rollback target) per `skills/nvidia-ontology-management/references/publication.md`.
-  - [ ] Runbook explicitly states that upstream certification flags are per-row review markers, not atomic release promotion, and defines how `release_id` parity with `ctnx-retrieval` is coordinated.
+  - [x] Domain owner groups (Risk, Treasury, Ops, Finance) exist and non-admin owners can edit/certify only their owned Terms/attributes (verified via a 200 on owned Term and 403 on unowned Term).
+  - [x] Runbook documents the exact staged publication receipt (scope, SHA-256 backup, before/after diff, positive/negative probes, rollback target) per `skills/nvidia-ontology-management/references/publication.md`.
+  - [x] Runbook explicitly states that upstream certification flags are per-row review markers, not atomic release promotion, and defines how `release_id` parity with `ctnx-retrieval` is coordinated.
 - **Verification:**
   ```bash
   # Confirm owner-scoped PATCH succeeds for owned term and returns 403 for unowned term (via Next.js gateway).
   ```
+- **Evidence:** Viewer `fork-risk-owner@example.com` is in the Risk group only. `PATCH` `description_certified` on `RiskMeasure` returned 200 and was set back to false. The same PATCH on Finance-owned `Fund` returned 403. Group role is `admin` because that is the role that carries `catalog:edit` for owned rows; the account role is `viewer`.
 - **Out of scope:** Building a custom approval-workflow engine or atomic release versioning inside the fork.
 
 ### FORK-07 Expose read-only semantic MCP to DeepSeek harness and REST to ctnx-retrieval

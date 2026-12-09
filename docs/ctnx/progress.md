@@ -32,16 +32,16 @@ ADRs `0003`–`0005` are **Accepted**.
 | Milestone | Status | Notes |
 | --- | --- | --- |
 | M0 Memory system | done | `project_context.md`, `docs/ctnx/{adr/,progress.md,building_plan.md}` created without modifying upstream docs/skills |
-| M3 Semantic layer online | in progress | `FORK-01` through `FORK-04` done. `FORK-06` remains for M3 |
+| M3 Semantic layer online | in progress | `FORK-01` through `FORK-06` done for the fork tasks in this milestone |
 | M4 Data Analyst end to end | in progress | `FORK-05` endpoint linkage is done. `FORK-07` remains |
 
 ## In progress
 
-- None. `FORK-05` is done.
+- None. `FORK-06` is done.
 
 ## Next up
 
-- `FORK-06`: create the Risk, Treasury, Ops, and Finance owner groups and record the certification workflow.
+- `FORK-07`: add `AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY` and a viewer REST account for `ctnx-retrieval`.
 
 ## Blockers / open questions
 
@@ -52,14 +52,22 @@ ADRs `0003`–`0005` are **Accepted**.
   internal OpenAI-compatible gateway whose hostname is not `*.deepseek.com` or
   DashScope, ADR-0001's host-based detection needs an explicit provider/protocol
   env override.
-- **Owner groups & certification roster:** confirm which Risk, Treasury, Ops,
-  and Finance owners will hold `catalog:edit` / owner-group membership in M3
-  (`FORK-06`).
+- **Owner groups & certification roster:** the four groups exist. Which
+  production accounts join them is still open. A local viewer
+  (`fork-risk-owner@example.com`) is in Risk only, for the PATCH check.
 - **Tag preservation across `replace=true` model imports:** `model_interchange`
   does not serialize `tag` rows, so ADR-0004 tags must be re-applied via
   `Settings → Rules` or an idempotent post-import script.
 
 ## Recent log
+
+- **2026-12-09, Builder:** Finished `FORK-06`. Created groups Risk, Treasury,
+  Ops, and Finance. Their group role is `admin` so a member can edit rows
+  the group owns; the checked account is a viewer. That viewer PATCHed
+  `description_certified` on `RiskMeasure` (HTTP 200, then cleared) and
+  received HTTP 403 on Finance-owned `Fund`. Runbook:
+  `docs/ctnx/reference/certification-and-publication.md`. Production
+  membership is still open. Next: `FORK-07`.
 
 - **2026-12-09, Builder:** Finished `FORK-05`. Linked 41 curated
   `ctnx-data-api` tools to `RiskMeasure`, `Position`, `Trade`, the two PnL
