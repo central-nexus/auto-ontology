@@ -5,7 +5,7 @@
 > decisions in [docs/ctnx/adr/](adr/README.md), status in [docs/ctnx/progress.md](progress.md).
 
 - **Written:** 2026-12-08 by Architect
-- **Based on ADRs:** G-0002, G-0003, G-0004, G-0005, G-0006, G-0008, 0001, 0002, 0003 (Proposed), 0004 (Proposed), 0005 (Proposed)
+- **Based on ADRs:** G-0002, G-0003, G-0004, G-0005, G-0006, G-0008, 0001, 0002, 0003, 0004, 0005 (all Accepted)
 - **Global milestones served:** M3, M4 (see `../agentic/docs/building_plan.md`)
 
 ## Goal
@@ -76,7 +76,7 @@ Out of scope (do not do even if convenient):
 
 ### FORK-02 Accept ctnx-ontology model import with staged parity verification
 
-- **Status:** todo
+- **Status:** blocked (2026-12-09) — every exported metric SQL attribute has empty `sql`; the importer returns HTTP 422 and commits nothing. Owner choice required (parseable catalog SQL from `ctnx-ontology`, or an Accepted ADR that changes the fork import contract). Runbook: `docs/ctnx/reference/model-import-runbook.md`.
 - **Milestone:** M3
 - **Depends on:** FORK-01, `ctnx-ontology` fork model export (M3)
 - **What and why:** Verify end-to-end import of the model YAML (or Apache Ossie)
@@ -91,17 +91,18 @@ Out of scope (do not do even if convenient):
 - **Touches:** `docs/ctnx/reference/model-import-runbook.md` (new; scripts or
   checklist only, no upstream code changes unless an ADR is opened).
 - **Acceptance criteria:**
-  - [ ] Pre-import scoped export YAML + SHA-256 backup is captured via `POST /api/model/export`.
+  - [x] Pre-import scoped export YAML + SHA-256 backup is captured via `POST /api/model/export`.
   - [ ] `ctnx-ontology` exported model imports cleanly via `POST /api/model/import` with HTTP 200 and zero unresolved `ModelImportConflict` errors.
   - [ ] Post-import re-export matches expected Terms, ColumnAttributes, SqlAttributes, and Semantic FKs (no silent drops or #250/#265 drift).
   - [ ] Imported terms are searchable via `GET /api/terms` and MCP `search_terms` / `get_term_columns` / `describe_table`.
-  - [ ] Rollback by re-importing the pre-import backup YAML is tested and verified on the local instance.
+  - [x] Rollback by re-importing the pre-import backup YAML is tested and verified on the local instance.
 - **Verification:**
   ```bash
   # Using a viewer/editor API token in $AUTO_ONTOLOGY_API_TOKEN (never printed):
   curl -sf -H "x-api-key: $AUTO_ONTOLOGY_API_TOKEN" http://localhost:3000/api/terms?limit=20 | head -c 500
   uv run pytest auto_ontology/server/model_interchange/tests -q
   ```
+- **Evidence:** Native YAML (owner confirmation 2026-12-09). Scoped backup SHA-256 `97c52508a8552e36d31f0a637fa2e17cf6b8cdb8187edab281d0166fcc9cc060` (database `333ba929-578e-4041-8485-325b4f20a5a6`, name `postgres`; 90 terms). `export-fork-model --baseline-export` wrote 178 tables, 52 terms, 20 manual SQL attributes, SHA-256 `9f8faaaa5fc96c5029f52c0b8016870afe1fa43a52a5ac855b4e854d960a2e9b`. 170 shared tables and 4,706 shared columns kept live physical ids. Import `replace=true&embed=false` returned HTTP 422 on `SqlAttribute 'BNPP closing notional'` because `sql` is empty on all 20 metrics; re-export SHA matched the backup (`GET /api/terms` still 90). Backup re-import returned HTTP 200 with `conflicts: []` and all summary counts skipped; post-rollback export SHA matched the backup. That re-import stamped `imported_id` equal to the live `id` on rows the backup names. MCP was not called; no imported terms exist to search. `uv run pytest auto_ontology/server/model_interchange/tests -q`: 79 passed when `POSTGRES_*` from `.env` is set. Runbook: `docs/ctnx/reference/model-import-runbook.md`.
 - **Out of scope:** Changing `ctnx-ontology` exporter code (file an issue/handoff to `ctnx-ontology`); direct Postgres writes.
 
 ### FORK-03 Model fund-domain semantic spine as data
@@ -268,20 +269,23 @@ Out of scope (do not do even if convenient):
 Questions that need an owner decision (become ADRs or updates to Proposed ADRs).
 Builders must not guess these.
 
-1. **Proposed ADRs 0003, 0004, 0005:** review and accept (or revise) before
-   Builders start `FORK-03`, `FORK-04`, `FORK-05`, `FORK-07`, and `FORK-08`.
+1. **ADRs 0003, 0004, 0005:** accepted by the owner on 2026-12-09.
 2. **Internal inference gateway hostname:** will Ctnx call `api.deepseek.com` /
    DashScope directly, or route through an internal OpenAI-compatible gateway?
    If an internal gateway is used, host-based detection in
    `auto_ontology/utils/llm_invoke.py` and `embedding.py` (ADR-0001) will need
    an explicit env flag (e.g. `LLM_PROVIDER=openai_compat` /
    `EMBED_PROVIDER=openai_compat`).
-3. **Model interchange format from `ctnx-ontology`:** should M3 export target
-   native `auto_ontology` YAML (`AutoOntologyModelDocument`) or Apache Ossie
-   (`format: ossie`)? Native YAML preserves `sql_attributes` and `semantic_fks`
-   directly; Ossie adds portable ontology export.
+3. **Model interchange format from `ctnx-ontology`:** decided 2026-12-09.
+   M3 export is native `auto_ontology` YAML (`ctnx-ontology` ADR 0006).
 4. **DeepSeek harness MCP auth:** does the DeepSeek harness support MCP OAuth2
    discovery (`/.well-known/oauth-authorization-server`), or does it need a
    different auth mechanism?
 5. **Domain owner roster:** which teams/accounts own Risk, Treasury, Ops, and
    Finance Terms for `FORK-06` certification?
+6. **Metric SQL on import (`FORK-02`):** `export-fork-model` leaves `sql`
+   empty and stores `ont:formula` prose on the description. The fork importer
+   returns HTTP 422 for that file and commits nothing. Either `ctnx-ontology`
+   emits a full catalog query for each of the 20 metrics, or an Accepted ADR
+   changes the fork so a manual SQL attribute may be stored with an empty
+   statement. Builders must not drop the attributes and import the rest.
