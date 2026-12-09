@@ -107,7 +107,7 @@ Out of scope (do not do even if convenient):
 
 ### FORK-03 Model fund-domain semantic spine as data
 
-- **Status:** todo
+- **Status:** done (2026-12-09). Spine terms are loaded on the Enfusion position, trade, and PM-map columns. Pod has no table in this copy. Receipt: `docs/ctnx/reference/fund-semantic-spine.md`.
 - **Milestone:** M3
 - **Depends on:** FORK-02, ADR-0003 (Accepted)
 - **What and why:** Ensure the core multi-strategy fund entity spine exists in
@@ -121,16 +121,17 @@ Out of scope (do not do even if convenient):
   `/api/terms/{term_id}/column-attributes`), documented in
   `docs/ctnx/reference/fund-semantic-spine.md` (new).
 - **Acceptance criteria:**
-  - [ ] Every spine concept (`Fund`, `Strategy`, `Pod`, `PM`, `Book`, `Position`, `Trade`, `Instrument`, `Counterparty`, `RiskMeasure`, `Limit`) exists as a Term (or documented synonym/attribute where tables are not yet in `opsdb` copy, with explicit gap note).
-  - [ ] Key aliases (e.g., PB aliases such as `BNP` → `BNPP`, `JPM`, `SCB`; security identifiers `ISIN`, `RIC`, `BBG ticker`) are captured on Terms/ColumnAttributes.
-  - [ ] Approved join paths along the spine resolve via `GET /api/exploration/terms/{term_id}/path/{other_term_id}` and `GET /api/exploration/semantic-graph`, with known fanout risks documented.
-  - [ ] Scoped `POST /api/model/export` round-trips cleanly and its SHA-256 is recorded in the receipt.
+  - [x] Every spine concept (`Fund`, `Strategy`, `Pod`, `PM`, `Book`, `Position`, `Trade`, `Instrument`, `Counterparty`, `RiskMeasure`, `Limit`) exists as a Term (or documented synonym/attribute where tables are not yet in `opsdb` copy, with explicit gap note).
+  - [x] Key aliases (e.g., PB aliases such as `BNP` → `BNPP`, `JPM`, `SCB`; security identifiers `ISIN`, `RIC`, `BBG ticker`) are captured on Terms/ColumnAttributes.
+  - [x] Approved join paths along the spine resolve via `GET /api/exploration/terms/{term_id}/path/{other_term_id}` and `GET /api/exploration/semantic-graph`, with known fanout risks documented.
+  - [x] Scoped `POST /api/model/export` round-trips cleanly and its SHA-256 is recorded in the receipt.
 - **Verification:**
   ```bash
   # Query spine terms and semantic graph via Next.js gateway:
   curl -sf -H "x-api-key: $AUTO_ONTOLOGY_API_TOKEN" "http://localhost:3000/api/terms?query=Position"
   curl -sf -H "x-api-key: $AUTO_ONTOLOGY_API_TOKEN" "http://localhost:3000/api/exploration/semantic-graph" | head -c 500
   ```
+- **Evidence:** Import `replace=true&embed=false` created 10 terms and 34 column attributes, `conflicts: []`, and kept the previous 46 terms. `GET /api/terms?query=Position` total 6, including `Position`. Paths with hops: Fund→Strategy, Strategy→Book, Book→PM, Position→Trade (4), Position→Instrument, Trade→Counterparty, Position→RiskMeasure. Fund→Limit has 0 hops. Semantic graph for the catalog database: 56 nodes, 115 links, all ten terms present. Zone `Fund spine` `b49b73f9-2d67-4a76-820a-5d2f1d711304`. Scoped export SHA-256 `05d654caefd680e42e7eaeb2036b727a1205718a592cfc281631c19fdbd265b2`, matched after re-import. Pod is a documented gap. Aliases are on descriptions; `term.synonyms` has no public write. Report tables checked have 0 rows.
 - **Out of scope:** Modifying `auto_ontology/dal/schema.py`; adding pod-level RLS/entitlement enforcement.
 
 ### FORK-04 Encode finance attributes via existing mechanisms and document gaps

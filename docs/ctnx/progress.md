@@ -14,8 +14,14 @@ separate). `FORK-02` is done: the regenerated native YAML (0 SQL
 attributes; prose metrics are terms with column attributes) imported with
 HTTP 200 and `conflicts: []`. `GET /api/terms` lists 46 represented terms.
 Six terms with empty `represents` are stored and omitted from that list and
-from the scoped export. The import also created 8 catalog tables and 237
-columns that `replace` does not remove. ADRs `0003`–`0005` are **Accepted**.
+from the scoped export. That import also created 8 catalog tables and 237
+columns that `replace` does not remove. `FORK-03` added 10 spine terms on
+top of those 46: `Fund`, `Strategy`, `PM`, `Book`, `Position`, `Trade`,
+`Instrument`, `Counterparty`, `RiskMeasure`, and `Limit` are on the Enfusion
+position, trade, and PM-map columns. Pod has no table in this copy. Scoped
+export SHA-256
+`05d654caefd680e42e7eaeb2036b727a1205718a592cfc281631c19fdbd265b2`.
+ADRs `0003`–`0005` are **Accepted**.
 `semantic_compilation_enabled` is stored `false`; status `calculated` is
 `true` because Terms already exist.
 
@@ -24,16 +30,16 @@ columns that `replace` does not remove. ADRs `0003`–`0005` are **Accepted**.
 | Milestone | Status | Notes |
 | --- | --- | --- |
 | M0 Memory system | done | `project_context.md`, `docs/ctnx/{adr/,progress.md,building_plan.md}` created without modifying upstream docs/skills |
-| M3 Semantic layer online | in progress | `FORK-01` and `FORK-02` done. `FORK-03`, `FORK-04`, `FORK-06` remain |
+| M3 Semantic layer online | in progress | `FORK-01` through `FORK-03` done. `FORK-04` and `FORK-06` remain |
 | M4 Data Analyst end to end | not started | `FORK-05` (endpoint linkage), `FORK-07` (MCP exposure to harness); waits on `ctnx-agent-plugins` harness discovery & ADR-0005 |
 
 ## In progress
 
-- None. `FORK-02` is done.
+- None. `FORK-03` is done.
 
 ## Next up
 
-- `FORK-03`: model the fund-domain semantic spine as data. ADR-0003 is Accepted.
+- `FORK-04`: encode finance attributes with Tags, descriptions, and SqlAttributes, and write the gap list. ADR-0004 is Accepted.
 
 ## Blockers / open questions
 
@@ -52,6 +58,24 @@ columns that `replace` does not remove. ADRs `0003`–`0005` are **Accepted**.
   `Settings → Rules` or an idempotent post-import script.
 
 ## Recent log
+
+- **2026-12-09, Builder:** Finished `FORK-03`. Added 10 spine terms and 34
+  column attributes by model import (`replace=true`, `embed=false`, HTTP 200,
+  `conflicts: []`) without dropping the previous 46 terms. `Position` is
+  returned by `GET /api/terms?query=Position`. Approved paths resolve:
+  Fund→Strategy, Strategy→Book, Book→PM, Position→Trade, Position→Instrument,
+  Trade→Counterparty, Position→RiskMeasure. Fund→Limit has no hop because
+  `overdraft_limit` sits on `broker_balance_report_dbs` with no fund column.
+  Pod has no column or table in this copy and was not created as an unlinked
+  term. Aliases (`BNPP`/`BNP`, `JPM`, `SCB`, `ISIN`, `RIC`, `BBG ticker`) are
+  on Term and ColumnAttribute descriptions. `term.synonyms` is null; PATCH
+  and model YAML do not write it. Zone `Fund spine`
+  `b49b73f9-2d67-4a76-820a-5d2f1d711304`. Semantic graph for the catalog
+  database: 56 nodes, 115 links. Scoped export SHA-256
+  `05d654caefd680e42e7eaeb2036b727a1205718a592cfc281631c19fdbd265b2`, same
+  after re-import. The checked report tables have 0 rows, so fanout is from
+  grain. No schema edit, no commit. Tokens revoked. Receipt:
+  `docs/ctnx/reference/fund-semantic-spine.md`. Next: `FORK-04`.
 
 - **2026-12-09, Builder:** Finished `FORK-02`. Regenerated
   `export-fork-model --baseline-export` after the exporter stopped emitting
