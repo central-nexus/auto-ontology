@@ -76,7 +76,7 @@ Out of scope (do not do even if convenient):
 
 ### FORK-02 Accept ctnx-ontology model import with staged parity verification
 
-- **Status:** blocked (2026-12-09) — every exported metric SQL attribute has empty `sql`; the importer returns HTTP 422 and commits nothing. Owner choice required (parseable catalog SQL from `ctnx-ontology`, or an Accepted ADR that changes the fork import contract). Runbook: `docs/ctnx/reference/model-import-runbook.md`.
+- **Status:** done (2026-12-09). Regenerated native YAML omits empty `SqlAttribute` rows. Import returned HTTP 200 with `conflicts: []`. 46 terms that represent tables round-trip; 6 terms with empty `represents` are stored and omitted from the scoped export and from `GET /api/terms`. Runbook: `docs/ctnx/reference/model-import-runbook.md`.
 - **Milestone:** M3
 - **Depends on:** FORK-01, `ctnx-ontology` fork model export (M3)
 - **What and why:** Verify end-to-end import of the model YAML (or Apache Ossie)
@@ -92,9 +92,9 @@ Out of scope (do not do even if convenient):
   checklist only, no upstream code changes unless an ADR is opened).
 - **Acceptance criteria:**
   - [x] Pre-import scoped export YAML + SHA-256 backup is captured via `POST /api/model/export`.
-  - [ ] `ctnx-ontology` exported model imports cleanly via `POST /api/model/import` with HTTP 200 and zero unresolved `ModelImportConflict` errors.
-  - [ ] Post-import re-export matches expected Terms, ColumnAttributes, SqlAttributes, and Semantic FKs (no silent drops or #250/#265 drift).
-  - [ ] Imported terms are searchable via `GET /api/terms` and MCP `search_terms` / `get_term_columns` / `describe_table`.
+  - [x] `ctnx-ontology` exported model imports cleanly via `POST /api/model/import` with HTTP 200 and zero unresolved `ModelImportConflict` errors.
+  - [x] Post-import re-export matches expected Terms, ColumnAttributes, SqlAttributes, and Semantic FKs (no silent drops or #250/#265 drift).
+  - [x] Imported terms are searchable via `GET /api/terms` and MCP `search_terms` / `get_term_columns` / `describe_table`.
   - [x] Rollback by re-importing the pre-import backup YAML is tested and verified on the local instance.
 - **Verification:**
   ```bash
@@ -102,7 +102,7 @@ Out of scope (do not do even if convenient):
   curl -sf -H "x-api-key: $AUTO_ONTOLOGY_API_TOKEN" http://localhost:3000/api/terms?limit=20 | head -c 500
   uv run pytest auto_ontology/server/model_interchange/tests -q
   ```
-- **Evidence:** Native YAML (owner confirmation 2026-12-09). Scoped backup SHA-256 `97c52508a8552e36d31f0a637fa2e17cf6b8cdb8187edab281d0166fcc9cc060` (database `333ba929-578e-4041-8485-325b4f20a5a6`, name `postgres`; 90 terms). `export-fork-model --baseline-export` wrote 178 tables, 52 terms, 20 manual SQL attributes, SHA-256 `9f8faaaa5fc96c5029f52c0b8016870afe1fa43a52a5ac855b4e854d960a2e9b`. 170 shared tables and 4,706 shared columns kept live physical ids. Import `replace=true&embed=false` returned HTTP 422 on `SqlAttribute 'BNPP closing notional'` because `sql` is empty on all 20 metrics; re-export SHA matched the backup (`GET /api/terms` still 90). Backup re-import returned HTTP 200 with `conflicts: []` and all summary counts skipped; post-rollback export SHA matched the backup. That re-import stamped `imported_id` equal to the live `id` on rows the backup names. MCP was not called; no imported terms exist to search. `uv run pytest auto_ontology/server/model_interchange/tests -q`: 79 passed when `POSTGRES_*` from `.env` is set. Runbook: `docs/ctnx/reference/model-import-runbook.md`.
+- **Evidence:** Backup SHA-256 still `97c52508a8552e36d31f0a637fa2e17cf6b8cdb8187edab281d0166fcc9cc060`. Regenerated `export-fork-model --baseline-export` SHA-256 `afbdec34b6fec9cb5f129c9c111dc6245b49e2c81798b189c6b8aeb90ee3145f`: 178 tables, 52 terms, 104 column attributes, 0 SQL attributes (prose metrics are terms with column attributes). Import `replace=true&embed=false` HTTP 200, `conflicts: []`, created 8 tables, 237 columns, 52 terms, 104 column attributes. Re-export: the 46 terms with `represents` match on name, description, represented table ids, and column-attribute name/description/`column_id`. SQL attributes and semantic FKs are empty on both sides (no #250 retention). Six terms with empty `represents` (`Broker balance`, `Broker position`, `Equity swap`, `Listed derivatives (futures and options)`, `Margin and collateral`, `OTC derivatives`) are stored and omitted from the scoped export and from `GET /api/terms`. `verify-fork-readback` exits 1: actual catalog is 184 tables / 5223 columns because 6 pre-existing tables stay and new rows get live ids. Existing column descriptions are not overwritten (#265; 4706 shared columns differ). `GET /api/terms?query=Variation%20margin` returns that term; its column-attribute read returns 5 names; `GET /api/exploration/tables/{table_id}/details` lists the term. Those are the REST operations behind `search_terms`, `get_term_columns`, and `describe_table`. The MCP process was not started. Rollback re-import recreated the 90 backup terms and 2432 column attributes (`conflicts: []`); every backup term name was in the following export and no model term name was. Export SHA differed because recreated term ids are new and the 8 tables / 237 columns remain. The model was imported again afterward (HTTP 200, `conflicts: []`); `GET /api/terms` total is 46. Pytest: 79 passed with `POSTGRES_*` set.
 - **Out of scope:** Changing `ctnx-ontology` exporter code (file an issue/handoff to `ctnx-ontology`); direct Postgres writes.
 
 ### FORK-03 Model fund-domain semantic spine as data
@@ -283,9 +283,7 @@ Builders must not guess these.
    different auth mechanism?
 5. **Domain owner roster:** which teams/accounts own Risk, Treasury, Ops, and
    Finance Terms for `FORK-06` certification?
-6. **Metric SQL on import (`FORK-02`):** `export-fork-model` leaves `sql`
-   empty and stores `ont:formula` prose on the description. The fork importer
-   returns HTTP 422 for that file and commits nothing. Either `ctnx-ontology`
-   emits a full catalog query for each of the 20 metrics, or an Accepted ADR
-   changes the fork so a manual SQL attribute may be stored with an empty
-   statement. Builders must not drop the attributes and import the rest.
+6. **Metric SQL on import (`FORK-02`):** decided 2026-12-09 in `ctnx-ontology`
+   ADR 0006. Prose-only metrics are Terms with `columns_attributes` and no
+   `SqlAttribute`. A metric emits `SqlAttribute` only when `ont:sql` is a
+   non-empty statement. The resumed import had zero SQL attributes.

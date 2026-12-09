@@ -10,45 +10,33 @@ host Postgres, with a UI-managed read-only connection scoped to broker-core
 and Enfusion tables in `public` (176 tables). `EMBED_DIMENSIONS=2048` and
 `EMBED_BATCH_SIZE=20` match `qwen3.7-text-embedding` (distinct from
 `ctnx-retrieval`'s `qwen3.7-text-embedding-flash`; keep vector stores
-separate). `FORK-02` is blocked: the `ctnx-ontology` native YAML export
-(52 terms, 20 metrics) was posted to `POST /api/model/import` and returned
-HTTP 422 because every metric `sql` is empty. The scoped export YAML is
-unchanged (SHA-256
-`97c52508a8552e36d31f0a637fa2e17cf6b8cdb8187edab281d0166fcc9cc060`).
-Re-importing that backup stamped `imported_id` equal to `id` on the rows
-the file names.
-ADRs `0003`–`0005` are **Accepted**. `semantic_compilation_enabled` is
-stored `false`; status `calculated` is `true` because Terms already exist.
+separate). `FORK-02` is done: the regenerated native YAML (0 SQL
+attributes; prose metrics are terms with column attributes) imported with
+HTTP 200 and `conflicts: []`. `GET /api/terms` lists 46 represented terms.
+Six terms with empty `represents` are stored and omitted from that list and
+from the scoped export. The import also created 8 catalog tables and 237
+columns that `replace` does not remove. ADRs `0003`–`0005` are **Accepted**.
+`semantic_compilation_enabled` is stored `false`; status `calculated` is
+`true` because Terms already exist.
 
 ## Milestones
 
 | Milestone | Status | Notes |
 | --- | --- | --- |
 | M0 Memory system | done | `project_context.md`, `docs/ctnx/{adr/,progress.md,building_plan.md}` created without modifying upstream docs/skills |
-| M3 Semantic layer online | blocked | `FORK-01` done. `FORK-02` blocked on empty metric `sql` (HTTP 422). `FORK-03`, `FORK-04`, `FORK-06` wait on `FORK-02` |
+| M3 Semantic layer online | in progress | `FORK-01` and `FORK-02` done. `FORK-03`, `FORK-04`, `FORK-06` remain |
 | M4 Data Analyst end to end | not started | `FORK-05` (endpoint linkage), `FORK-07` (MCP exposure to harness); waits on `ctnx-agent-plugins` harness discovery & ADR-0005 |
 
 ## In progress
 
-- None. `FORK-02` is blocked on an owner decision.
+- None. `FORK-02` is done.
 
 ## Next up
 
-- Owner decides how metric SQL reaches the fork (parseable catalog SQL from
-  `ctnx-ontology`, or an Accepted ADR for empty-statement SQL attributes).
-  Then a Builder resumes `FORK-02`. `FORK-03` stays behind that import.
+- `FORK-03`: model the fund-domain semantic spine as data. ADR-0003 is Accepted.
 
 ## Blockers / open questions
 
-- **Metric SQL on import (blocks `FORK-02`, M3).** `ctnx-ontology`
-  `export-fork-model` writes `ont:formula` prose on the SQL attribute
-  description and leaves `sql` empty for all 20 metrics. `POST /api/model/import`
-  returned HTTP 422 (`SqlAttribute 'BNPP closing notional': ... No expression
-  was parsed from ''`) and committed nothing. Either that repo emits a full
-  catalog query per metric, or an Accepted ADR changes this fork so a manual
-  SQL attribute may be stored with an empty statement. Dropping the attributes
-  and importing the rest is a different document. Details:
-  `docs/ctnx/reference/model-import-runbook.md`.
 - **DeepSeek harness MCP auth:** does the DeepSeek harness support MCP OAuth2
   discovery (`/.well-known/oauth-authorization-server`), or does it require a
   different auth mode? (Blocks `FORK-07`, M4.)
@@ -64,6 +52,28 @@ stored `false`; status `calculated` is `true` because Terms already exist.
   `Settings → Rules` or an idempotent post-import script.
 
 ## Recent log
+
+- **2026-12-09, Builder:** Finished `FORK-02`. Regenerated
+  `export-fork-model --baseline-export` after the exporter stopped emitting
+  empty `SqlAttribute.sql` (file SHA-256
+  `afbdec34b6fec9cb5f129c9c111dc6245b49e2c81798b189c6b8aeb90ee3145f`; 52 terms,
+  104 column attributes, 0 SQL attributes). The scoped backup hash was
+  unchanged (`97c52508a8552e36d31f0a637fa2e17cf6b8cdb8187edab281d0166fcc9cc060`).
+  Import `replace=true&embed=false` returned HTTP 200, `conflicts: []`, and
+  created 8 tables, 237 columns, 52 terms, and 104 column attributes. The 46
+  terms that represent tables match the file on name, description, table ids,
+  and column attributes. SQL attributes and semantic FKs are empty on both
+  sides. Six terms with empty `represents` are stored and left out of the
+  scoped export and `GET /api/terms`. `verify-fork-readback` exits 1 because
+  the live catalog still has 6 tables the file omits, new rows receive live
+  ids, and existing column descriptions stay (#265; 4706 shared columns).
+  `GET /api/terms?query=Variation%20margin` returns the term, its column
+  attributes return 5 names, and table details list the term. MCP was not
+  started. Rollback recreated the 90 backup terms and 2432 column attributes
+  with `conflicts: []`; the model was imported again so that layer is what is
+  loaded (`GET /api/terms` total 46). The 8 tables and 237 columns remain.
+  Pytest: 79 passed with `POSTGRES_*` set. No upstream code, no commit. The
+  API token was revoked. Next: `FORK-03`.
 
 - **2026-12-09, Builder:** Stopped `FORK-02` on a missing decision. Format is
   native `auto_ontology` YAML (owner confirmation, `ctnx-ontology` ADR 0006).

@@ -224,32 +224,107 @@ unstamped. 477 column attributes were likewise outside the backup.
 `.env` are set. Those tests open the import advisory-lock connection.
 `auto_ontology/tests/conftest.py` loads `.env`; this test directory does not.
 
-## Contract adjustments for ctnx-ontology
+## Receipt from the resumed import (2026-12-09)
 
-Blocked until an owner chooses one of these. This repo does not guess, and it
-does not change the importer without an Accepted ADR.
+The exporter now omits a `SqlAttribute` when the metric has no non-empty
+`ont:sql`. A fresh scoped export matched the earlier backup SHA-256
+`97c52508a8552e36d31f0a637fa2e17cf6b8cdb8187edab281d0166fcc9cc060`.
+`export-fork-model --baseline-export` wrote SHA-256
+`afbdec34b6fec9cb5f129c9c111dc6245b49e2c81798b189c6b8aeb90ee3145f`:
+178 tables, 4,943 columns, 52 terms, 104 column attributes, 0 SQL attributes,
+0 semantic FKs. All 20 prose metrics are terms whose descriptions contain
+`Formula:` and whose `columns_attributes` are set.
 
-1. **Metric SQL.** `ont:formula` is prose. `export-fork-model` stores that
-   prose on the SQL attribute description and leaves `sql` empty. The fork
-   importer rejects the whole file. Either the exporter emits a full catalog
-   query (`SELECT ... FROM public.<table>` using ingested column names) for
-   each of the 20 metrics, or an Accepted ADR changes the fork so a manual
-   SQL attribute may be stored with a description and `sql_column_is` and an
-   empty statement.
-2. **Table scope.** Eight bundle tables are absent from the ingested catalog
-   and would be created as catalog rows: `broker_activity_report_yuanta_financing`,
+`POST /api/model/import?replace=true&embed=false` returned HTTP 200 with
+`conflicts: []`. Created: 8 tables, 237 columns, 52 terms, 104 column
+attributes. Skipped: the existing database, schema, 170 tables, and 4,706
+columns. `embed` stayed false, so this pass did not call the embedding
+endpoint.
+
+Readback of the represented terms matches the file on name, description,
+represented table ids, and column-attribute name, description, and
+`column_id`. SQL attributes and semantic FKs are empty in the file and in
+the re-export, so issue #250 did not retain a semantic FK. The live primary
+keys of new terms and column attributes differ from the YAML ids; the YAML
+id is stored on `imported_id`.
+
+Six terms in the file have `represents: []` and no column attributes:
+`Broker balance`, `Broker position`, `Equity swap`, `Listed derivatives
+(futures and options)`, `Margin and collateral`, `OTC derivatives`. They are
+rows in `term` and they are absent from the scoped export and from
+`GET /api/terms`, because both reads keep terms that represent a table in
+the exported database.
+
+`verify-fork-readback` exits 1. Counts: expected 178 tables / 4,943 columns /
+52 terms; actual 184 tables / 5,223 columns / 46 terms. The six extra tables
+are the ones already in the catalog and absent from the file. They stay,
+because replacement does not delete catalog tables. 4,706 shared columns
+keep their stored descriptions (issue #265: a matched catalog row is not
+rewritten). 237 new columns have new live ids.
+
+`GET /api/terms?query=Variation%20margin` returns that term.
+`GET /api/terms/{term_id}/column-attributes` returns
+`futures_variation_margin`, `option_variation_margin`,
+`swap_variation_margin`, `variation_margin`, and `vm`.
+`GET /api/exploration/tables/{table_id}/details` for one of its tables lists
+`Variation margin` among the terms. Those three reads are what MCP
+`search_terms`, `get_term_columns`, and `describe_table` call. The MCP
+server was not started; it is not part of Compose and it requires an OAuth
+session.
+
+Rollback re-imported the backup with `replace=true` and `embed=false`.
+HTTP 200, `conflicts: []`, created 90 terms and 2,432 column attributes.
+The following export contains every backup term name and none of the model
+term names. `GET /api/terms` shows `Account Currency Activity Report` and
+does not show `Variation margin`. The export SHA-256 is
+`a86262d64648eec1fd4cfafa31c8e1cb681d89a132a9499142b1f7cb2aebb9e9`, not the
+backup hash: recreated terms receive new primary keys, and the 8 tables and
+237 columns created by the model import are still in the catalog.
+
+The model was imported again so the loaded semantic layer is the
+`ctnx-ontology` file. HTTP 200, `conflicts: []`. The second import created
+46 terms and skipped the 6 unrepresented terms that the rollback could not
+delete. `GET /api/terms` total is 46, including `Variation margin`. Catalog
+totals after this pass: 184 tables, 5,223 columns, 101 `term` rows, 46 of
+them linked to a table. The 4 certified column attributes with no table were
+outside the replacement scope and are still certified.
+
+`uv run pytest auto_ontology/server/model_interchange/tests -q` passed 79
+tests with `POSTGRES_*` set.
+
+## Contract notes
+
+The empty-`sql` rejection is resolved. `ctnx-ontology` ADR 0006 now omits
+`SqlAttribute` unless `ont:sql` is a non-empty statement. This import had no
+SQL attributes.
+
+Remaining observations, with no further owner choice required for `FORK-02`:
+
+1. **Unrepresented terms.** A term with empty `represents` is inserted and
+   then omitted from `POST /api/model/export` and from `GET /api/terms`.
+   Rollback does not delete it, because deletion requires a table link
+   inside the imported database.
+2. **Catalog residue.** Tables and columns the file adds are not removed
+   when the backup is re-imported. This pass left 8 tables and 237 columns
+   in the catalog: `broker_activity_report_yuanta_financing`,
    `broker_cash_movement_report_cms`, `broker_closeout_report_jpm_fno`,
    `broker_fee_report_jpm`, `broker_fee_report_ubs`,
    `broker_transfer_report_jpm_fno_eod`, `enfusion_position_report2`,
-   `se_short_selling_report_hkex`. Six ingested tables are absent from the
-   bundle and would remain: `broker_activity_report_dup`,
+   `se_short_selling_report_hkex`. Six ingested tables were absent from the
+   file and remain: `broker_activity_report_dup`,
    `broker_balance_report_dup`, `broker_borrow_report_latest`,
    `enfusion_activity_report`, `enfusion_balance_report`,
-   `enfusion_position_report_ht2`. 237 model columns are absent from the live
-   catalog; 280 live columns are absent from the model.
-3. **Compiled terms.** None of the 52 exported term names match the 90
-   compiled terms. A successful `replace=true` import deletes in-scope
-   compiled terms the file does not name. The backup above is the restore
-   target for that replacement.
-4. **Semantic FKs.** The exporter currently writes an empty `semantic_fks`
-   list, so this import cannot be the check for issue #250.
+   `enfusion_position_report_ht2`.
+3. **Issue #265 on catalog text.** Matched columns keep the description and
+   type already stored. 4,706 shared columns differ in description from the
+   model file.
+4. **Issue #267 avoided for the existing database.** The baseline database
+   id was reused, so the import did not mint a second database of the same
+   name. New tables still receive new live ids, with the file id on
+   `imported_id`.
+5. **Semantic FKs.** The file and the catalog both have an empty
+   `semantic_fks` list, so this import does not exercise issue #250.
+6. **Rollback ids.** Re-importing the backup restores term and column
+   attribute names and counts. The new rows' primary keys differ from the
+   backup file, so the export bytes differ even when the names match.
+
