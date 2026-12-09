@@ -136,7 +136,7 @@ Out of scope (do not do even if convenient):
 
 ### FORK-04 Encode finance attributes via existing mechanisms and document gaps
 
-- **Status:** todo
+- **Status:** done (2026-12-09). Tags, description blocks, and 11 validated SQL attributes are on the priority metrics. Gaps: `docs/ctnx/reference/finance-attributes-and-gaps.md`.
 - **Milestone:** M3
 - **Depends on:** FORK-03, ADR-0004 (Accepted)
 - **What and why:** Apply the ADR-0004 conventions across the initial broker-core
@@ -150,15 +150,16 @@ Out of scope (do not do even if convenient):
 - **Touches:** Fork semantic data (Tags, Rules, Term/ColumnAttribute
   descriptions, SqlAttributes) and `docs/ctnx/reference/finance-attributes-and-gaps.md` (new).
 - **Acceptance criteria:**
-  - [ ] Controlled tag taxonomy (`measure:snapshot`, `measure:flow`, `currency:*`, `availability:*`) is created and applied via Tags/Rules.
-  - [ ] All priority broker-core + Enfusion metrics carry structured grain, additivity, sign, currency, and as-of metadata in descriptions and (where derived) validated `SqlAttribute` expressions.
-  - [ ] Every `SqlAttribute` passes `POST /api/sql-attributes/validate` before creation and is readable via MCP `get_term_sql_attributes` / `get_sql_attribute`.
-  - [ ] `docs/ctnx/reference/finance-attributes-and-gaps.md` lists every gap (including tag non-serialization across `replace=true` model imports) with concrete counterexamples.
+  - [x] Controlled tag taxonomy (`measure:snapshot`, `measure:flow`, `currency:*`, `availability:*`) is created and applied via Tags/Rules.
+  - [x] All priority broker-core + Enfusion metrics carry structured grain, additivity, sign, currency, and as-of metadata in descriptions and (where derived) validated `SqlAttribute` expressions.
+  - [x] Every `SqlAttribute` passes `POST /api/sql-attributes/validate` before creation and is readable via MCP `get_term_sql_attributes` / `get_sql_attribute`.
+  - [x] `docs/ctnx/reference/finance-attributes-and-gaps.md` lists every gap (including tag non-serialization across `replace=true` model imports) with concrete counterexamples.
 - **Verification:**
   ```bash
   # Validate a sample SQL attribute and confirm readback:
   curl -sf -H "x-api-key: $AUTO_ONTOLOGY_API_TOKEN" "http://localhost:3000/api/terms?limit=10"
   ```
+- **Evidence:** Eight tags created. Rules apply them by term name. The three rules whose search text was `Position` were deleted after they also labelled other position-named terms. Eleven SQL attributes were validated (HTTP 200) before create. `GET /api/sql-attributes/{id}` for `risk_measure_book_dv01` returns the expression and the finance block. `GET /api/terms?limit=10` is HTTP 200, total 56. A scoped export does not contain `measure:snapshot`. `SELECT SUM(book_dv01) ...` still validates.
 - **Out of scope:** Adding custom columns to `term` / `sql_attribute` tables; writing SQL execution logic.
 
 ### FORK-05 Link ctnx-data-api report endpoints as governed result definitions

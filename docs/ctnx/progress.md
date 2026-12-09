@@ -21,6 +21,8 @@ top of those 46: `Fund`, `Strategy`, `PM`, `Book`, `Position`, `Trade`,
 position, trade, and PM-map columns. Pod has no table in this copy. Scoped
 export SHA-256
 `05d654caefd680e42e7eaeb2036b727a1205718a592cfc281631c19fdbd265b2`.
+`FORK-04` added measure, currency, and availability tags plus 11 validated
+SQL attributes on the priority metrics.
 ADRs `0003`–`0005` are **Accepted**.
 `semantic_compilation_enabled` is stored `false`; status `calculated` is
 `true` because Terms already exist.
@@ -30,16 +32,16 @@ ADRs `0003`–`0005` are **Accepted**.
 | Milestone | Status | Notes |
 | --- | --- | --- |
 | M0 Memory system | done | `project_context.md`, `docs/ctnx/{adr/,progress.md,building_plan.md}` created without modifying upstream docs/skills |
-| M3 Semantic layer online | in progress | `FORK-01` through `FORK-03` done. `FORK-04` and `FORK-06` remain |
+| M3 Semantic layer online | in progress | `FORK-01` through `FORK-04` done. `FORK-06` remains for M3 |
 | M4 Data Analyst end to end | not started | `FORK-05` (endpoint linkage), `FORK-07` (MCP exposure to harness); waits on `ctnx-agent-plugins` harness discovery & ADR-0005 |
 
 ## In progress
 
-- None. `FORK-03` is done.
+- None. `FORK-04` is done.
 
 ## Next up
 
-- `FORK-04`: encode finance attributes with Tags, descriptions, and SqlAttributes, and write the gap list. ADR-0004 is Accepted.
+- `FORK-05`: link `ctnx-data-api` endpoint cards to the terms those reports describe.
 
 ## Blockers / open questions
 
@@ -58,6 +60,19 @@ ADRs `0003`–`0005` are **Accepted**.
   `Settings → Rules` or an idempotent post-import script.
 
 ## Recent log
+
+- **2026-12-09, Builder:** Finished `FORK-04`. Created the measure, currency,
+  and availability tags and attached them to the priority terms, with a rule
+  per tag and term. Deleted the three rules whose search text was `Position`
+  after they also labelled other position-named terms. Appended a `Finance
+  attributes:` block to each priority term. Created 11 SQL attributes only
+  after `POST /api/sql-attributes/validate` returned 200.
+  `GET /api/sql-attributes/{id}` returns `risk_measure_book_dv01`.
+  `GET /api/terms?limit=10` is HTTP 200, total 56. A scoped export does not
+  contain `measure:snapshot`. `SELECT SUM(book_dv01) FROM
+  public.enfusion_position_report_tul_rt_active` still validates. Gap list:
+  `docs/ctnx/reference/finance-attributes-and-gaps.md`. No schema edit. Next:
+  `FORK-05`.
 
 - **2026-12-09, Builder:** Finished `FORK-03`. Added 10 spine terms and 34
   column attributes by model import (`replace=true`, `embed=false`, HTTP 200,
