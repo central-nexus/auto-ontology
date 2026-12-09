@@ -33,15 +33,15 @@ ADRs `0003`–`0005` are **Accepted**.
 | --- | --- | --- |
 | M0 Memory system | done | `project_context.md`, `docs/ctnx/{adr/,progress.md,building_plan.md}` created without modifying upstream docs/skills |
 | M3 Semantic layer online | in progress | `FORK-01` through `FORK-04` done. `FORK-06` remains for M3 |
-| M4 Data Analyst end to end | not started | `FORK-05` (endpoint linkage), `FORK-07` (MCP exposure to harness); waits on `ctnx-agent-plugins` harness discovery & ADR-0005 |
+| M4 Data Analyst end to end | in progress | `FORK-05` endpoint linkage is done. `FORK-07` remains |
 
 ## In progress
 
-- None. `FORK-04` is done.
+- None. `FORK-05` is done.
 
 ## Next up
 
-- `FORK-05`: link `ctnx-data-api` endpoint cards to the terms those reports describe.
+- `FORK-06`: create the Risk, Treasury, Ops, and Finance owner groups and record the certification workflow.
 
 ## Blockers / open questions
 
@@ -60,6 +60,18 @@ ADRs `0003`–`0005` are **Accepted**.
   `Settings → Rules` or an idempotent post-import script.
 
 ## Recent log
+
+- **2026-12-09, Builder:** Finished `FORK-05`. Linked 41 curated
+  `ctnx-data-api` tools to `RiskMeasure`, `Position`, `Trade`, the two PnL
+  terms, `Broker FX position`, and `Initial margin requirement`. The
+  description block `Governed endpoints:` carries each tool id and
+  `empty_is_answer`. Twelve `endpoint:<tool_id>` tags fit the 25-character
+  limit; longer names stay in the description. The curated overlay and the
+  tools snapshot both list the same 69 names, so no stale card was invented.
+  `custom_analysis` has 0 rows. `GET /api/terms?query=VaR` returns
+  `Variation margin` because the name filter does not read descriptions.
+  `GET /api/terms?query=RiskMeasure` returns the VaR tools. Receipt:
+  `docs/ctnx/reference/endpoint-linkage.md`. Next: `FORK-06`.
 
 - **2026-12-09, Builder:** Finished `FORK-04`. Created the measure, currency,
   and availability tags and attached them to the priority terms, with a rule

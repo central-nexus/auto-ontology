@@ -164,7 +164,7 @@ Out of scope (do not do even if convenient):
 
 ### FORK-05 Link ctnx-data-api report endpoints as governed result definitions
 
-- **Status:** todo
+- **Status:** done (2026-12-09). Priority cards are on the owning terms. Tag names longer than 25 characters stay in the description only. Receipt: `docs/ctnx/reference/endpoint-linkage.md`.
 - **Milestone:** M3 / M4
 - **Depends on:** FORK-03, ADR-0004 (Accepted), `ctnx-ontology` Endpoint Cards (M2), `ctnx-agent-contracts` v0 (M1)
 - **What and why:** Link `ctnx-data-api` MCP report endpoints (from the
@@ -177,15 +177,16 @@ Out of scope (do not do even if convenient):
 - **Touches:** Fork semantic data (Tags, Term/SqlAttribute descriptions) and
   `docs/ctnx/reference/endpoint-linkage.md` (new).
 - **Acceptance criteria:**
-  - [ ] Priority Risk, Treasury, Ops, and PnL `ctnx-data-api` endpoints from M2 Endpoint Cards are linked to their owning fork Terms/SqlAttributes.
-  - [ ] Reading a linked Term or SqlAttribute via `get_term` / `get_sql_attribute` (MCP or REST) surfaces the advised `ctnx-data-api` tool ID(s) and `empty_is_answer` guidance reference.
-  - [ ] Stale or removed `ctnx-data-api` tools are flagged rather than invented (aligned with G-0003).
-  - [ ] `custom_analysis` contains only validatable SQL over `opsdb` tables (if any), zero external MCP tool stubs.
+  - [x] Priority Risk, Treasury, Ops, and PnL `ctnx-data-api` endpoints from M2 Endpoint Cards are linked to their owning fork Terms/SqlAttributes.
+  - [x] Reading a linked Term or SqlAttribute via `get_term` / `get_sql_attribute` (MCP or REST) surfaces the advised `ctnx-data-api` tool ID(s) and `empty_is_answer` guidance reference.
+  - [x] Stale or removed `ctnx-data-api` tools are flagged rather than invented (aligned with G-0003).
+  - [x] `custom_analysis` contains only validatable SQL over `opsdb` tables (if any), zero external MCP tool stubs.
 - **Verification:**
   ```bash
   # Verify linked terms return endpoint metadata via REST/MCP readback:
   curl -sf -H "x-api-key: $AUTO_ONTOLOGY_API_TOKEN" "http://localhost:3000/api/terms?query=VaR"
   ```
+- **Evidence:** 41 curated tools linked. Curated overlay and the tools snapshot both have the same 69 names, so none are stale. Twelve `endpoint:<tool_id>` tags fit the 25-character name limit; the rest are only in the `Governed endpoints:` description, which includes `empty_is_answer`. `custom_analysis` has 0 rows. `GET /api/terms?query=VaR` returns `Variation margin` (name substring). `GET /api/terms?query=RiskMeasure` returns the VaR tool lines.
 - **Out of scope:** Wrapping or proxying `ctnx-data-api` MCP (forbidden by G-0003); modifying `ctnx-retrieval` ranking code.
 
 ### FORK-06 Domain-owner certification workflow and publication runbook
