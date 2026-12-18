@@ -8,10 +8,12 @@ import { auth } from '@/auth/auth';
 // Publishes Auto Ontology's OAuth authorization-server metadata (RFC 8414) so an MCP
 // client can discover how to sign a user in.
 //
-// Better Auth already serves this under /api/auth, but a client only knows the
-// issuer — which is Auto Ontology's origin — and looks for the document at the origin
-// root. Without this route the client finds the page auth gate instead and is
-// redirected to /login, so discovery fails before it starts. `/.well-known` is
-// exempted from that gate in proxy.ts; the document is public by design and
-// contains no secrets.
+// Better Auth's issuer is `{origin}/api/auth`, not the site origin. RFC 8414
+// therefore looks this document up at
+// `/.well-known/oauth-authorization-server/api/auth` (see the route beside this
+// one). The origin path stays as well: without it a client finds the page auth
+// gate and is redirected to /login. `/.well-known` is exempted from that gate
+// in proxy.ts. The document is public by design and contains no secrets.
+// The OIDC document under `/api/auth` omits `jwks_uri` because tokens are
+// opaque, and the MCP SDK rejects that document instead of continuing.
 export const GET = oauthProviderAuthServerMetadata(auth);

@@ -31,6 +31,8 @@ logged. The same token is then forwarded upstream unchanged, where
 
 from __future__ import annotations
 
+from urllib.parse import urlsplit, urlunsplit
+
 import httpx
 from fastmcp.server.auth.auth import AccessToken, RemoteAuthProvider, TokenVerifier
 from fastmcp.utilities.logging import get_logger
@@ -46,6 +48,10 @@ logger = get_logger(__name__)
 USERINFO_PATH = "/api/auth/oauth2/userinfo"
 CLIENT_ID_CLAIM = "urn:auto-ontology:oauth:client_id"
 SCOPE_CLAIM = "urn:auto-ontology:oauth:scope"
+# Better Auth publishes this issuer even when the API is dialled at 127.0.0.1,
+# because APP_URL is localhost. The MCP SDK compares the advertised authorization
+# server to that issuer and will not open the browser when they differ.
+_LOOPBACK_HOSTS = {"127.0.0.1", "::1", "0.0.0.0"}
 
 
 class AutoOntologyTokenVerifier(TokenVerifier):
@@ -110,19 +116,39 @@ class AutoOntologyTokenVerifier(TokenVerifier):
         )
 
 
+def authorization_server_url(api_url: str) -> str:
+    """Better Auth issuer for this API base.
+
+    The issuer is ``{origin}/api/auth``. A loopback host other than
+    ``localhost`` is rewritten to ``localhost`` so it matches ``APP_URL``:
+    metadata fetched via ``127.0.0.1`` still reports ``localhost``.
+    """
+
+    parts = urlsplit(api_url.strip())
+    host = parts.hostname or ""
+    if host in _LOOPBACK_HOSTS:
+        port = f":{parts.port}" if parts.port else ""
+        parts = parts._replace(netloc=f"localhost{port}")
+    base = urlunsplit((parts.scheme, parts.netloc, parts.path, "", "")).rstrip("/")
+    if base.endswith("/api/auth"):
+        return base
+    return f"{base}/api/auth"
+
+
 def build_auto_ontology_auth(settings: Settings) -> RemoteAuthProvider:
     """Advertise Auto Ontology as the authorization server for this MCP server.
 
-    Publishing Auto Ontology's URL here is the whole handshake: a client that gets a 401
-    reads this server's protected-resource metadata, finds Auto Ontology, discovers Auto Ontology's
-    endpoints, registers itself, and sends the user to Auto Ontology's ordinary login
-    page — which already knows how to do SSO.
+    Publishing the Better Auth issuer here is the whole handshake: a client that
+    gets a 401 reads this server's protected-resource metadata, discovers that
+    issuer, registers itself, and sends the user to Auto Ontology's ordinary login
+    page — which already knows how to do SSO. The site origin is not the issuer;
+    advertising it makes the MCP SDK refuse to open the browser.
     """
     return RemoteAuthProvider(
         token_verifier=AutoOntologyTokenVerifier(
             settings.api_url, timeout_s=settings.timeout_s
         ),
-        authorization_servers=[AnyHttpUrl(settings.api_url)],
+        authorization_servers=[AnyHttpUrl(authorization_server_url(settings.api_url))],
         base_url=settings.public_url,
         resource_name="Auto Ontology",
     )
@@ -154,6 +180,7 @@ __all__ = [
     "AutoOntologyTokenVerifier",
     "SCOPE_CLAIM",
     "USERINFO_PATH",
+    "authorization_server_url",
     "build_auto_ontology_auth",
     "auto_ontology_access_token",
 ]

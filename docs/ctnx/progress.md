@@ -34,8 +34,8 @@ ADRs `0003`–`0005` are **Accepted**.
 | Milestone | Status | Notes |
 | --- | --- | --- |
 | M0 Memory system | done | `project_context.md`, `docs/ctnx/{adr/,progress.md,building_plan.md}` created without modifying upstream docs/skills |
-| M3 Semantic layer online | in progress | `FORK-01` through `FORK-06` done for the fork tasks in this milestone |
-| M4 Data Analyst end to end | in progress | `FORK-05` and `FORK-07` done. Live harness OAuth against the MCP server is still open |
+| M3 Semantic layer online | done | `FORK-01` through `FORK-07` done; 21 live represented terms patched with 15 propagated ancestor aliases + `Broader:` lines for `ONT-07` live verification |
+| M4 Data Analyst end to end | in progress | `FORK-05` and `FORK-07` done. OAuth discovery now returns the Auto Ontology authorize URL; the browser sign-in is still to be completed |
 
 ## In progress
 
@@ -62,6 +62,38 @@ ADRs `0003`–`0005` are **Accepted**.
   `Settings → Rules` or an idempotent post-import script.
 
 ## Recent log
+
+- **2026-12-16, Builder:** Added the interactive semantic-serve workflow at `.archify/workflow-20261216-1235/workflow.html` (model import through the gateway, then read-only MCP). Upstream README was not edited. No product code. No commit.
+
+- **2026-12-10, Builder:** DSH never opened the Auto Ontology login because
+  protected-resource metadata advertised the site origin while Better Auth's
+  issuer is `{origin}/api/auth`, and the path-form OIDC document has no
+  `jwks_uri`. The MCP now advertises `http://localhost:3000/api/auth` for a
+  loopback API URL. The source tree serves that issuer's RFC 8414 document at
+  `/.well-known/oauth-authorization-server/api/auth`. The running frontend
+  image does not contain that route yet, so its `routes-manifest.json` rewrite
+  points the path at the existing origin document; recreating the container
+  from the current image drops that rewrite until the image is rebuilt.
+  `discoverAuthorizationServerMetadata` and a client `auth()` call both reach
+  `http://localhost:3000/api/auth/oauth2/authorize`. Semantic MCP was restarted
+  on `:3003`. The browser sign-in itself was not completed. No commit.
+
+- **2026-12-09, Architect / Builder:** Non-destructively synced 15 propagated
+  ancestor aliases (`F&O`, `OTC`, `broker activity`, `collateral`, `custody`,
+  `derivatives`, `futures`, `holdings`, `inventory`, `listed options`, `margin`,
+  `portfolio swap`, `swap`, `synthetic exposure`, `total return swap`) and
+  `Broader:` lines onto 21 live represented terms via `PATCH /api/terms/{id}`
+  (avoiding `replace=true` so `FORK-03` spine terms, `FORK-04` 11 SQL
+  attributes + tags, and `FORK-05` 41 endpoint links stayed intact). Scoped
+  export SHA-256: pre-patch
+  `5f1e9b1cc879a65736905463e81dd3bea0371a8fb3c34f2deb95193a030c0c42` →
+  post-patch
+  `a3d6f72fcde7c56342e4dd9c3c29510568ab1adf7b14bf2017d7b1780962a35d`. Live
+  `ctnx-retrieval eval --use-fork-semantics` verified against `:3000`
+  (`0.727 / 0.932 / 0.977` EN on DashScope `qwen3.7-text-embedding-flash`,
+  strictly improving over `0.705 / 0.886 / 0.977` cards-only). Ephemeral
+  verification tokens revoked (HTTP 200). No upstream code edited. No commit.
+  Next: `FORK-08` and M4 (`PLG-06`).
 
 - **2026-12-09, Builder:** Finished `FORK-07`.
   `AUTO_ONTOLOGY_MCP_SEMANTIC_ONLY=true` drops `ask_question` and the

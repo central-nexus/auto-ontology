@@ -12,6 +12,7 @@
 ## Reading order (Ctnx agents)
 
 1. This file (`project_context.md`): purpose, architecture, Ctnx fork delta, contracts, invariants, commands.
+   Interactive Ctnx workflow: [Semantic serve workflow](.archify/workflow-20261216-1235/workflow.html).
 2. [docs/ctnx/progress.md](docs/ctnx/progress.md): current state, blockers, recent log.
 3. [docs/ctnx/building_plan.md](docs/ctnx/building_plan.md): current tasks (`FORK-NN`).
 4. [docs/ctnx/adr/README.md](docs/ctnx/adr/README.md): repo-local decisions; open the ones your task references.
